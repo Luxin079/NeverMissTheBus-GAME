@@ -66,6 +66,15 @@ De cabin heeft een eigen voordeur, een werkende achteruitgang en een tuinhek. Ma
 
 [Bekijk de showreel van sprint 1–3](output/showreel-sprint-1-3.mp4). Drie korte Unity-opnamen tonen de school, de Ranger Station en het landhuis.
 
+### Gameplayprogressie
+
+De twee Medal-opnames laten zien hoe de speelbare route is uitgebreid van Chapter 2 naar het begin van Chapter 3.
+
+| Versie | Speelbare route in de opname | Video |
+| --- | --- | --- |
+| Eerdere build | Van Chapter 1 tot Chapter 2 | [Oude gameplay op Medal](https://medal.tv/games/requested/clips/o2G0tP6jeJKLtI6oQ?invite=cr-MSx6UWgsNzE5NzYwNTc) |
+| Nieuwste build | Van Chapter 1 en 2 tot het begin van Chapter 3 | [Nieuwe gameplay op Medal](https://medal.tv/games/requested/clips/o2F5llaXeSJTU1e_R?invite=cr-MSxXem8sNzE5NzYwNTc) |
+
 ### Technisch ontwerp
 
 - **Verhaal en camera.** StoryCutsceneDirector leest de [verhaaldata](Assets/Resources/NeverMissTheBusStory.txt) en stuurt camera, dialogen, objective-HUD en overgangen aan. De verschillende director-bestanden vormen één partial class.
