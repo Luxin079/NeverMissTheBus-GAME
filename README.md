@@ -1,191 +1,123 @@
 # Never Miss the Bus
 
-Een first-person horrorgame waarin drie vrienden na school de bus missen. Ze nemen de laatste bus, vallen in slaap en worden wakker na een crash. De chauffeur is verdwenen. Zijn bebloede bril vormt de eerste aanwijzing op een zoektocht door een verlaten dorp en een donker bos.
+Never Miss the Bus is een first-person horrorgame over drie vrienden die na school de laatste bus nemen. Na een crash verdwijnt de chauffeur. Zijn bril is de eerste aanwijzing op een tocht door een besneeuwd bos.
 
-**Status:** prototype in ontwikkeling — geen afgeronde release. De huidige implementatie loopt van de school tot het betreden van een placeholderhuis van de boswachter. Latere gebeurtenissen staan al in het verhaalbestand, maar zijn nog niet volledig speelbaar uitgewerkt.
+**Inlevering sprint 1–3** · Unity 6 · C# · Universal Render Pipeline · TextMesh Pro
 
-**Techniek:** Unity 6 (`6000.0.51f1`), C#, Universal Render Pipeline en TextMesh Pro. De game combineert een 3D-omgeving met gepixelde 2D-billboardpersonages.
+De speelbare route loopt van de school tot het openen van de voordeur en het betreden van de hal in Chapter 3. De latere gebeurtenissen in het huis staan in het verhaalbestand als vervolg.
 
-## Portfolio-overzicht
+## Sprintoverzicht
 
-| Portfolio-item | Beschikbaar bewijs | Status |
-| --- | --- | --- |
-| Visual sheets | Character-design en sprite-overzichten hieronder | Aanwezig; deels AI-gegenereerde assets |
-| Blog posts | Drie ontwikkelposts in deze README | Gedocumenteerd op basis van de implementatie |
-| Screenshots | Eerder gedeelde Unity-beelden; nog geen losse bestanden in deze repository | Nog toevoegen als portfolio-selectie |
-| Showreel | Voorstel voor opnamevolgorde hieronder | Nog opnemen; geen videobestand aanwezig |
-| Technisch ontwerp / class diagram | Systeemoverzicht, diagram en broncodeverwijzingen | Aanwezig |
-| Git commits | Bestaande commits met links hieronder | Aanwezig; lokale vervolgwijzigingen zijn niet automatisch gecommit |
+| Sprint | Opgeleverd |
+| --- | --- |
+| 1 · The Last Bus | Schoolintro, winterdorp en halte, instappen, busdeuren en draaiende wielen, first-person busgesprekken en Engelse ondertitels. |
+| 2 · Van crash naar bos | Dramatische crash, opstaan met Shift, onderzoek van de chauffeursstoel, bril oppakken en uitrusten, driedelige hotbar en doelen rechtsboven. Een aparte crashlocatie sluit aan op het sneeuwpad naar de Ranger Station. |
+| 3 · The Forest en The House | Cabin met deurinteractie, boswachter en speurhond, geurspoor via de bril, zaklamp op tafel, omheinde tuin, bospad, hek en het oude huis. De drie vrienden hebben elk een eigen stemtoon. Per dialoogregel is een ander audiofragment getimed aan de ondertitels. |
 
-## 1. Visual sheets
+### Besturing
 
-### Personages en art direction
+| Invoer | Actie |
+| --- | --- |
+| WASD en muis | Lopen en rondkijken |
+| Shift / C / spatie | Rennen / bukken / springen |
+| E | Interactie of volgende dialoogregel |
+| 1–3 | Hotbarslot kiezen |
+| F | De uitgeruste zaklamp bedienen |
+| Esc | Pauzemenu |
+| 4–9 | Tijdelijke checkpoints in de Editor en development builds |
+
+De Editor-checkpoints lopen van het begin naar de buscrash, cabin en het hek tot de start van Chapter 3. Gebruik de gewone verhaalroute om het oppakken en meenemen van de zaklamp te testen.
+
+## Portfolio
+
+### Visual sheets
 
 | Personage | Uiterlijk | Rol |
 | --- | --- | --- |
-| Mass | Rode winterjas, krullen | Speelbaar hoofdpersonage |
+| Mass | Rode winterjas en krullen | Speelbaar hoofdpersonage |
 | Aremi | Blauwe winterjas | Vriend |
-| Dimash | Paarse winterjas, bril | Vriend |
+| Dimash | Paarse winterjas en bril | Vriend |
 
-![Character-design: Mass, Aremi en Dimash](output/character-art/winter-boys-purple.png)
+![Ontwerp van Mass, Aremi en Dimash](output/character-art/winter-boys-purple.png)
 
-*Character-sheet, geen gameplay-screenshot. De sprites zijn met AI-beeldgeneratie gemaakt op basis van aangeleverde referenties en vervolgens in Unity geïntegreerd. De winterkleding, pixelstijl en gedempte kleuren ondersteunen de koude horrorsfeer.*
+De 2D-personages staan in een 3D-omgeving. Ze hebben voor-, achter- en bukposes. Het vooraanzicht blijft zichtbaar in gesprekken. De tinten van de poses worden op elkaar afgestemd. De winterstijl combineert blauwgrijze mist en sneeuw met warme lampen en donkere interieurs.
 
+### Ontwikkellog
 
+**Sprint 1 · De bus vanuit de speler**
 
-*Iteratiesheet: achteraanzichten worden gebruikt bij weglopen tijdens gameplay. De zittende varianten op de onderste rij zijn na feedback uitgeschakeld. De game gebruikt kleurcorrectie voor de achteraanzichten; deze bronafbeelding toont die shadercorrectie niet.*
+De eerste versie wisselde bij het zitten naar een camera die in een stoel kon eindigen. De speler blijft in de bus bij zijn eigen camera. Tijdens gesprekken volgt de blik de andere spreker. Als Mass antwoordt, blijft hij naar zijn vorige gesprekspartner kijken. Het instappen en zitten hebben vaste posities die aansluiten op het looppad. [First-person verhaalbesturing](Assets/scripts/StoryCutsceneDirector.FirstPerson.cs) · [Busbesturing](Assets/scripts/StoryCutsceneDirector.Bus.cs)
 
-De visuele richting bestaat uit koude blauwgrijze mist, warme straatlampen, donkere interieurs en retro-achtige textures. Character-billboards draaien naar de camera; de rugweergave wordt beperkt tot daadwerkelijke beweging van de speler af, buiten dialogen en cutscenes.
+**Sprint 2 · Aanwijzingen en bewegingscontrole**
 
-## 2. Blog posts / ontwikkellog
+Bij de chauffeursstoel wacht het oppakken op het einde van het gesprek. Het pickup-venster en de afstandscontrole gebruiken de zichtbare bril. De bril verschijnt vervolgens in de hotbar. Tijdens een oppakanimatie maakt het item in de hand tijdelijk plaats. De invoer stopt bij dialoog, terwijl Mass een sprong die al bezig is afmaakt en landt. [Pickup](Assets/scripts/PickUp.cs) · [Hotbar](Assets/scripts/InventoryHotbar.cs) · [Spelerbesturing](Assets/scripts/PlayerMovement.cs)
 
-### Van cutscene naar first-person busrit
+**Sprint 3 · De hond volgen tot het huis**
 
-**Probleem:** camera-overgangen en automatisch geplaatste personages konden het beeld in stoelen of buiten de bus zetten. Ook moest de speler zelf naar zijn vrienden kunnen lopen.
+De cabin heeft een eigen voordeur, een werkende achteruitgang en een tuinhek. Mass rust de bril uit en laat de hond eraan ruiken. Vanaf de tuin wijst de hond de route. De speler kan bij de cabin de zaklamp meenemen naar het oude huis. Bij het landgoed loopt het pad door naar de voordeur, met treden en botsingen voor de ingang. [Ranger Station](Assets/scripts/StoryCutsceneDirector.RangerStation.cs) · [Speurroute](Assets/scripts/StoryCutsceneDirector.Tracking.cs) · [Landhuis](Assets/scripts/StoryCutsceneDirector.EstateHouse.cs)
 
-**Aanpak:** de originele Player-camera blijft het uitgangspunt voor de bus. Lopen en praten zijn gescheiden: tijdens dialoog staat beweging uit, bij een andere spreker richt de camera zich op die persoon, en bij een antwoord van de hoofdspeler blijft de eerdere blik behouden. Na de crash blijft de speler zitten totdat de dialoog klaar is en Shift wordt ingedrukt.
+### Screenshots
 
-**Resultaat en les:** de interactie heeft expliciete momenten voor instappen, zitten, praten en opstaan. Cameracontrole en bewegingscontrole moeten samen worden overgedragen. De visuele uitlijning blijft onderdeel van de handmatige testchecklist.
+| Chapter 1 · School | Chapter 2 · Ranger Station | Chapter 3 · Landhuis |
+| --- | --- | --- |
+| ![De school en het plein in het besneeuwde dorp](output/screenshots/chapter-1-school.png) | ![De verlichte ingang van de Ranger Station](output/screenshots/chapter-2-ranger-station.png) | ![De vrienden op het pad naar het landhuis](output/screenshots/chapter-3-landhuis.png) |
 
-Bron: [first-person verhaalbesturing](Assets/scripts/StoryCutsceneDirector.FirstPerson.cs), [busbesturing](Assets/scripts/StoryCutsceneDirector.Bus.cs).
+### Showreel
 
-### De bril als interactief verhaalobject
+[Bekijk de showreel van sprint 1–3](output/showreel-sprint-1-3.mp4). Drie korte Unity-opnamen tonen de school, de Ranger Station en het landhuis.
 
-**Probleem:** de bril moest op de door de maker gekozen plek blijven, pas na de crash verschijnen en niet alleen een onzichtbare quest-vlag zijn.
+### Technisch ontwerp
 
-**Aanpak:** het bestaande scèneobject met zijn eigen pickup-UI wordt gebruikt. De bril wordt na de crash zichtbaar; oppakken wordt pas na het onderzoeksgesprek vrijgegeven. De pickup meet de afstand tot de zichtbare sprite, registreert het quest-item én de gekoppelde inventoryweergave en speelt de pickupanimatie af. Uitstappen wacht op het oppakken van de bril.
+- **Verhaal en camera.** StoryCutsceneDirector leest de [verhaaldata](Assets/Resources/NeverMissTheBusStory.txt) en stuurt camera, dialogen, objective-HUD en overgangen aan. De verschillende director-bestanden vormen één partial class.
+- **Personages.** Billboard-sprites volgen de kijkrichting. Volgers zoeken een route om obstakels heen, blijven op de grond en nemen het tempo en de bukhouding van de speler over.
+- **Interactie.** PickUp controleert nabijheid, zichtlijn en een leesbaar prompt. InventorySystem bewaart de uitrustbare items. PlayerAnimations verbergt het vastgehouden beeld tijdens de pickup.
+- **Audio en voortgang.** De [128 stemcues](Assets/Resources/BoysDialogueCues.json) koppelen een scène, spreker en tekstregel aan een fragment. GameSaveStore bewaart checkpoints, verzamelde aanwijzingen en de voordeurstatus.
 
-**Resultaat en les:** verhaalvoortgang en inventory hebben verschillende verantwoordelijkheden, maar dezelfde pickup moet beide informeren. Het item blijft een aanwijzing en kan via een inventory-slot worden uitgerust.
-
-Bron: [PickUp](Assets/scripts/PickUp.cs), [InventorySystem](Assets/scripts/InventorySystem.cs), [PlayerAnimations](Assets/scripts/PlayerAnimations.cs).
-
-### Van verlaten dorp naar boswachtershuis
-
-**Probleem:** alleen de volgende dialoog afspelen maakt een wandeling nog niet speelbaar. Het verhaal moet reageren op waar de speler is.
-
-**Aanpak:** het bestaande verhaal is verdeeld over loopdoelen: hulp zoeken in het dorp, het rangerbord bereiken, het bospad volgen en de hut binnengaan. Bestaande bomen worden hergebruikt; pad, bord en hut kunnen als runtime-placeholders worden opgebouwd. Interieurs worden geleidelijk donkerder. Incidentele originele placeholdergeluiden vullen de stilte zonder voortdurend over de dialoog heen te spelen.
-
-**Resultaat en les:** er is een speelbare basis tot de hut. Definitieve omgevingsassets, volledige routecontrole en de ranger-/hondinteracties zijn vervolgstappen. Een technische smoketest is nuttig, maar vervangt geen visuele playtest.
-
-Bron: [omgeving en bosroute](Assets/scripts/StoryCutsceneDirector.Atmosphere.cs), [audio](Assets/scripts/StoryCutsceneDirector.Audio.cs), [asset-handoff en testchecklist](FOREST_HANDOFF.md).
-
-## 3. Screenshots
-
-De ontwikkelgesprekken bevatten Unity-screenshots, maar de tijdelijke bestanden zijn niet als bruikbare screenshot-set in deze repository beschikbaar. De visual sheets hierboven worden daarom niet als gameplaybewijs gepresenteerd.
-
-Nog vast te leggen voor het portfolio:
-
-- Schoolintro met chapter-title en een close-up tijdens dialoog.
-- Bushalte met de drie personages en de open busdeur.
-- First-person gesprek in de bus en de Shift-opstaanprompt na de crash.
-- De bril op de chauffeursstoel, de pickup en het inventory-item.
-- Rangerbord, bospad en het donkere interieur van de placeholderhut.
-
-Vermeld bij toekomstige beelden of ze een prototype, placeholder of definitief onderdeel tonen.
-
-## 4. Showreel
-
-Er is nog geen showreelbestand beschikbaar. Voorgestelde opname van ongeveer 60–90 seconden:
-
-1. Titel/menu en schoolintro.
-2. Bus missen, aankomst laatste bus en first-person instappen.
-3. Een kort gesprek met duidelijke camera-overdracht.
-4. Crash, opstaan met Shift en onderzoek van de chauffeursstoel.
-5. Bril oppakken, inventory tonen en de bus verlaten.
-6. Wandeling naar het bord en door het bos; eindigen bij de hut.
-
-Gebruik echte gameplay en label de hut als placeholder. Laat ook enkele seconden besturing zien, niet alleen cinematics.
-
-## 5. Technisch ontwerp
-
-### Verantwoordelijkheden
-
-| Onderdeel | Verantwoordelijkheid |
-| --- | --- |
-| `StoryCutsceneDirector` | Verhaalvolgorde, dialoog, camera-overdracht en hoofdstukintro's |
-| `.FirstPerson.cs` | Busgesprekken, onderzoek, personageweergave en volgen |
-| `.Bus.cs` | Busdeuren, wielrotatie, instappen, zitten en veilige terugplaatsing |
-| `.Atmosphere.cs` | Mist, interieurduisternis en procedurele bos-/hutplaceholders |
-| `.Audio.cs` | Ambience, engine/effecten, muziekplaceholders en incidentele nachtgeluiden |
-| `PlayerMovement` / `MouseLook` | Lopen, sprinten, crouchen, grondcontrole en kijken |
-| `PickUp` / `InventorySystem` | Oppakken, questregistratie en uitrustbare items |
-| `PlayerCrosshair` | Crosshair zichtbaar wanneer de speler controle heeft |
-| `GamePauseMenu` / `GameSaveStore` | Pauzeren, instellingen en JSON-opslag van voortgang |
-
-De vijf `StoryCutsceneDirector`-bestanden vormen **één partial class**, geen vijf losse managers.
-
-```mermaid
+~~~mermaid
 classDiagram
-    class StoryCutsceneDirector {
-        +Play()
-        +PlayFrom(scene)
-        +ShowChapterIntro(chapter)
-    }
+    class StoryCutsceneDirector
     class PlayerMovement
     class MouseLook
     class PlayerCrosshair
-    class PickUp {
-        +Collected
-    }
-    class InventorySystem {
-        +AddItem(itemTag)
-        +AddQuestItem(id)
-        +HasQuestItem(id)
-    }
-    class PlayerAnimations {
-        +PlayPickupAnimation()
-    }
-    class GameSaveStore {
-        +LoadGame()
-        +SaveGame(state)
-    }
-    class GamePauseMenu
-    StoryCutsceneDirector --> PlayerMovement : schakelt controle
-    StoryCutsceneDirector --> MouseLook : stuurt kijkrichting
-    StoryCutsceneDirector --> PlayerCrosshair : bepaalt zichtbaarheid
-    StoryCutsceneDirector --> PickUp : wacht op Collected
+    class PickUp
+    class InventorySystem
+    class InventoryHotbar
+    class PlayerAnimations
+    class GameSaveStore
+    StoryCutsceneDirector --> PlayerMovement : vergrendelt invoer
+    StoryCutsceneDirector --> MouseLook : regelt cameracontrole
+    StoryCutsceneDirector --> PlayerCrosshair : volgt gameplay en doel
+    StoryCutsceneDirector --> PickUp : luistert naar verhaalitems
     PickUp --> InventorySystem : registreert item
-    PickUp --> PlayerAnimations : start animatie
-    StoryCutsceneDirector --> GameSaveStore : checkpointgegevens
-    GamePauseMenu --> GameSaveStore : opslaan en instellingen
-```
+    PickUp --> PlayerAnimations : speelt pickup af
+    InventoryHotbar --> InventorySystem : leest slots
+    PlayerAnimations --> InventorySystem : verbergt tijdelijk handbeeld
+    StoryCutsceneDirector --> GameSaveStore : bewaart voortgang
+~~~
 
-### Verhaaldata en uitbreidbaarheid
+Meer over de Inspector en de testvolgorde staat bij de [technische overdracht van het bosgedeelte](FOREST_HANDOFF.md).
 
-Het [verhaalbestand](Assets/Resources/NeverMissTheBusStory.txt) bevat scènes, sprekers, `ACTION`-regels en geluidscues. Interne rollen (`Ethan`, `Lucas`, `Noah`) blijven stabiel; de zichtbare namen zijn aanpasbaar. Prefabs, zitposities, routemarkers en geluiden kunnen via de Inspector worden toegewezen.
-
-Een beperking van de huidige bosimplementatie is dat acties op herkenbare tekst worden gekoppeld. Bij wijzigingen in die actietekst moeten de bijbehorende triggers worden gecontroleerd. Een expliciet event-ID-systeem is een mogelijke vervolgstap.
-
-## 6. Git commits
-
-Voorbeelden uit de bestaande repositorygeschiedenis:
+### Git-geschiedenis
 
 | Commit | Onderwerp |
 | --- | --- |
-| [`ee1f38a`](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/ee1f38a) | Refactor crash pickup and crosshair flow |
-| [`6bd302a`](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/6bd302a) | Expose dialogue active state for bus sequence |
-| [`ed2cdeb`](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/ed2cdeb) | Add interactable bus seat component |
-| [`416685b`](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/416685b) | Add bus boarding gameplay sequence |
+| [416685b](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/416685b) | Businstap en speelbare overgang |
+| [ee1f38a](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/ee1f38a) | Crash, pickup en crosshair |
+| [999115a](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/999115a) | Zichtbaarheid van de pickup en personagebeweging |
+| [ff8d336](https://github.com/Luxin079/NeverMissTheBus-GAME/commit/ff8d336) | Polijstwerk aan crash en pickup |
 
-Deze commits zijn bewijs van iteratieve ontwikkeling, niet van een volledig afgeronde game. Nieuwere lokale wijzigingen en deze documentatie moeten nog afzonderlijk worden gecommit en gepusht voordat ze online zichtbaar zijn.
+De huidige inleverversie staat in de [commitgeschiedenis van main](https://github.com/Luxin079/NeverMissTheBus-GAME/commits/main/).
 
-## Teststatus en bekende grenzen
+## Openen en testen
 
-- De C#-build is tijdens de ontwikkeling gecontroleerd.
-- Een Unity batch Play Mode-smoketest controleerde de opbouw van route, bord en hut plus shaderfouten: `FOREST_SMOKE: completed; errors=0`.
-- Testcode: [ForestSmokeTest.cs](Assets/Editor/ForestSmokeTest.cs). Lokaal testlog: [forest-smoke.log](output/forest-smoke.log).
-- Dit is **geen volledige visuele doorlooptest** van alle dialogen, camera's, colliders, volggedrag en saves. De [handmatige checklist](FOREST_HANDOFF.md#qa-checklist) blijft nodig.
-- Het bos en de hut zijn deels blockout. De ranger, hond, geurinteractie en latere hoofdstukken zijn nog niet volledig geïmplementeerd.
-- Audio bevat gegenereerde placeholders. Voor definitieve art en audio zijn passende assets en controle van gebruiksrechten nodig.
-
-## Project openen
-
-1. Open het project met Unity **6000.0.51f1** via Unity Hub.
+1. Open de repository in Unity **6000.0.51f1** via Unity Hub.
 2. Laat Unity de packages en assets importeren.
-3. Open `Assets/Scenes/MainMenu.unity` voor de menu-ingang of `Assets/Scenes/SampleScene.unity` voor scèneontwikkeling.
-4. Start Play Mode en controleer de Console. Maak een backup van bestaande saves voordat je een volledig nieuwe doorloop test.
+3. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity) voor een nieuwe run of [SampleScene.unity](Assets/Scenes/SampleScene.unity) voor scèneontwikkeling.
+4. Gebruik Play Mode en loop de [QA-checklist](FOREST_HANDOFF.md#qa-checklist) door.
 
-## Credits en transparantie
+Gerichte Unity-controles dekten de objective-HUD en crosshair, de cabine-ingang, de pickup en hotbar, het landen tijdens dialoog, het laden van de zaklamp in Chapter 3, de toegang tot de hal en de timing van de stemmen bij pauzeren. De volledige verhaaldoorloop blijft een afzonderlijke handmatige test. [Objective-HUD-test](Assets/Editor/ObjectiveHudValidation.cs) · [Forest-smoketest](Assets/Editor/ForestSmokeTest.cs)
 
-Dit project is ontwikkeld met AI-ondersteuning voor programmeren, documentatie en character-art. De omgeving bevat geïmporteerde Unity-assets. Deze README claimt niet dat alle modellen, textures of geluiden zelfgemaakt zijn; een volledige asset-/licentielijst moet nog worden aangevuld voor publicatie of distributie.
+## Credits
+
+Het project gebruikt geïmporteerde Unity-omgevingsassets, waaronder Realistic Tree, Cozy Mountain Cabin, meubels en vegetatie van ZNS3D en het landhuis van ALP Assets. De personages zijn ontwikkeld met AI-ondersteuning op basis van aangeleverde referenties. De prototype-stemmen zijn bewerkingen van de aangeleverde Glep-opname uit Smiling Friends.
 

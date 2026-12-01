@@ -1,0 +1,1 @@
+PASS: top-right objective and ! icon; separate dialogue panel; crosshair requires objective and first-person control; hidden during dialogue, cutscene, pause and fade; seated Shift prompt; clearing objective.
