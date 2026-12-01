@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e7152503d5b4d39835c623faa466cdc, type: 3}
+  m_Name: WinterForestPalette
+  m_EditorClassIdentifier:
+  spruce:
+  - {fileID: 5503166992987660084, guid: a6f21f9d15f76f244a354206c7dcaad2, type: 3}
+  - {fileID: 5503166992987660084, guid: 11771f4bdb563b94f8dc795979cc688c, type: 3}
+  - {fileID: 5503166992987660084, guid: 146e4f73f7d49b74a87492bbe5d2b2c1, type: 3}
+  - {fileID: 5503166992987660084, guid: 09d870b9c6c78ab42b89e0e94120bc08, type: 3}
+  - {fileID: 5503166992987660084, guid: 16c89684cc110f94fa0d913f5ac4611d, type: 3}
+  birch:
+  - {fileID: 3416579149820165379, guid: d84fef165871de449b201d71418260b4, type: 3}
+  - {fileID: 3416579149820165379, guid: a6b5ce7010c086147a5219bec6747282, type: 3}
+  ash:
+  - {fileID: 8185793832496569501, guid: 632cb5ba8e6554c4d895ced6ffb22702, type: 3}
+  - {fileID: 8185793832496569501, guid: 396e4e2bcb4c3374c90c240769020c51, type: 3}
+  shrubs:
+  - {fileID: 100000, guid: 40aac346b699b524aac86fc0f66aa311, type: 3}
+  - {fileID: 100000, guid: 204601f7f986c204c9e27d4285f4c425, type: 3}
+  - {fileID: 100000, guid: 13a42c241463e034082f2fbcda640817, type: 3}
+  - {fileID: 7222777480624544051, guid: 0fe4b4c21ca68a04e888b5ed1ab6a0ee, type: 3}
+  grassTufts:
+  - {fileID: 5849252205656836973, guid: b31618ca6275ad849b7fd929fd067e0e, type: 3}
+  - {fileID: 1056246679882611307, guid: 3860f6cf7ae5c534eaffbf8c12503659, type: 3}
+  - {fileID: 8973225580418945401, guid: 6a36899db02a2794b86ab29d9752f2eb, type: 3}
+  - {fileID: 6524529248015547914, guid: 8b79583c406e30c40aefacc0faa9a830, type: 3}
+  rocks:
+  - {fileID: 1083402017353588713, guid: b8b60c5cd0eb60d44bac0f2592f38658, type: 3}
+  - {fileID: 5793492524021841862, guid: 24a228753e5ce43428ea73e2ac716e05, type: 3}
+  - {fileID: 7547040310441973797, guid: 3de7c4dffab17494a9d03045d5b56807, type: 3}
+  forestGrass: {fileID: 8574412962073106934, guid: f088670a10b7bc945a8f0c010fdd2613, type: 2}
+  forestTrail: {fileID: 8574412962073106934, guid: 700781497e95e2144a06c033d6392b78, type: 2}
+  stationTimber: {fileID: 2100000, guid: bbdafd7b0851e974c9385f2709887cc7, type: 2}
+  stationRoof: {fileID: 2100000, guid: 0f5696af740ae4d49b73e691299b2a0c, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
+  citySidewalk: {fileID: 100000, guid: 02f2992f835e75d4e9a772f9c306afef, type: 3}
+  cityStreetlamp: {fileID: 100000, guid: 2ea1ccd72e26f874eac1724744be6ae7, type: 3}
+  cityHouses:
+  - {fileID: 5966613591821456570, guid: 6276c646b49e8d64ab1fd9be75d78156, type: 3}
+  - {fileID: 8371282345280138375, guid: 9703f77db25494b41bd44e6eacc7210f, type: 3}
+  - {fileID: 7112338126016352961, guid: 0acec825eaccddd4b91fb6cc3119a290, type: 3}
+  - {fileID: 8897623588367982572, guid: bb11c17d7b488ab408a8e61ae900a4ca, type: 3}
+  - {fileID: 1527953695557903062, guid: 172ee7f3e86130349812d59fda6a3410, type: 3}
+  pavedSteps:
+  - {fileID: 8300000, guid: 73a2995764fff954cb6279dd526aeded, type: 3}
+  - {fileID: 8300000, guid: f62a6e449dfa8d243bb9f29d0123b7fb, type: 3}
+  - {fileID: 8300000, guid: c347352d94fde9b408e38363a33747e2, type: 3}

@@ -48,8 +48,7 @@ public class PlayerCrosshair : MonoBehaviour
             mouseLook != null && mouseLook.isActiveAndEnabled &&
             (DialogueManager.Instance == null || !DialogueManager.Instance.isActiveAndEnabled ||
              !DialogueManager.Instance.IsDialogueActive) &&
-            (story == null || !story.IsPlaying ||
-             (!story.IsDialogueLinePlaying && !story.IsScreenFaded));
+            story != null && story.HasActiveObjective && story.IsFirstPersonControlActive;
         if (visible && !crosshairCanvas.gameObject.activeSelf) crosshairCanvas.gameObject.SetActive(true);
         if (crosshairCanvas.enabled != visible) crosshairCanvas.enabled = visible;
     }

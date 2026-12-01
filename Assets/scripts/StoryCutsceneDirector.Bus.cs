@@ -166,16 +166,18 @@ public partial class StoryCutsceneDirector
     }
     void SetPlayerControl(bool enabled)
     {
+        if (!enabled) SetObjective("");
+        else objectiveHandoffPending = false;
         playerCrosshair?.SetStoryControl(enabled);
         if(playerMovement==null || playerLook==null)return;
-        playerMovement.ResetMotion();
         if (enabled && !playerLook.enabled && gameCamera != null)
         {
             Vector3 view = gameCamera.transform.eulerAngles;
             existingPlayer.rotation = Quaternion.Euler(0,view.y,0);
             playerLook.SetPitch(Mathf.DeltaAngle(0,view.x));
         }
-        playerMovement.enabled=enabled && suspended.Contains(playerMovement);
+        if (enabled && suspended.Contains(playerMovement)) playerMovement.enabled = true;
+        else playerMovement.SuspendInput();
         playerLook.enabled=enabled && suspended.Contains(playerLook);
         var inventory = existingPlayer.GetComponent<InventorySystem>();
         if (inventory != null && suspended.Contains(inventory)) inventory.enabled = enabled;

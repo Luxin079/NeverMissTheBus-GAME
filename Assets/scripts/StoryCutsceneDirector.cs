@@ -54,8 +54,8 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     public bool showOpeningChapter = true;
     public ChapterIntro[] chapterIntros = {
         new ChapterIntro(),
-        new ChapterIntro { chapter = 2, heading = "CHAPTER 2", subtitle = "" },
-        new ChapterIntro { chapter = 3, heading = "CHAPTER 3", subtitle = "" }
+        new ChapterIntro { chapter = 2, heading = "CHAPTER 2", subtitle = "THE FOREST" },
+        new ChapterIntro { chapter = 3, heading = "CHAPTER 3", subtitle = "THE HOUSE" }
     };
     public TMP_FontAsset chapterFont;
     [Min(.02f)] public float chapterSecondsPerCharacter = .18f;
@@ -121,6 +121,12 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     public bool IsPlaying { get; private set; }
     public bool IsDialogueLinePlaying { get; private set; }
     public bool IsScreenFaded => fade != null && fade.alpha > .02f;
+    public bool HasActiveObjective => !string.IsNullOrWhiteSpace(currentObjective);
+    public bool IsFirstPersonControlActive => IsPlaying && !cinematicCamera &&
+        gameCamera != null && gameCamera.isActiveAndEnabled &&
+        playerMovement != null && playerMovement.isActiveAndEnabled &&
+        playerLook != null && playerLook.isActiveAndEnabled &&
+        !IsDialogueLinePlaying && !objectiveHandoffPending && !IsScreenFaded && Time.timeScale > 0;
     public int CurrentScene { get; private set; }
     public string OpeningCheckpoint { get; private set; } = "school";
     GameSaveState resumeState;
@@ -151,17 +157,23 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     {
         yield return null;
         if (story == null) story = Resources.Load<TextAsset>("NeverMissTheBusStory");
-        resumeState = GameSaveStore.LoadGame();
+        resumeState = TakeSceneTestStart() ?? GameSaveStore.LoadGame();
         if (resumeState != null && resumeState.sceneName != gameObject.scene.name) resumeState = null;
         BuildPlaceholderStory();
         PrepareTerrainSurface();
         ApplyAtmosphere(false);
         BuildCityOutskirts();
-        if (playOnStart) Play();
+        PlantCityWindbreak();
+        if (townSource != null) PrepareForestMaterials(townSource.gameObject, true);
+        if (cityExtension != null && (townSource == null || !cityExtension.transform.IsChildOf(townSource)))
+            PrepareForestMaterials(cityExtension, true);
+        BuildCityBoundary();
+        if (playOnStart || sceneTestStart != 0) Play();
         else canvas.gameObject.SetActive(false);
     }
     void Update()
     {
+        if (CheckSceneTestKeys()) return;
         if (IsPlaying && Time.timeScale > 0)
             advance |= Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
     }
@@ -169,6 +181,12 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     public void PlayFrom(int scene)
     {
         if (IsPlaying || canvas == null) return;
+        if (scene>=5 && scene<=10)
+        {
+            resumeState = new GameSaveState { sceneName=gameObject.scene.name, checkpoint="exploring",
+                storyScene=scene, glassesCollected=true, driverSeatFound=true };
+            scene=0;
+        }
         gameCamera=Camera.main;
         if (gameCamera == null) { Debug.LogError("Story requires the Player Main Camera.",this); return; }
         HideSceneGlasses();
@@ -182,7 +200,8 @@ public partial class StoryCutsceneDirector : MonoBehaviour
             { suspended.Add(b); b.enabled=false; }
         foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             if (c != canvas && c != playerCrosshair?.CrosshairCanvas && c.renderMode != RenderMode.WorldSpace &&
-                c.GetComponentInParent<GamePauseMenu>() == null && c.gameObject.activeSelf)
+                c.GetComponentInParent<GamePauseMenu>() == null &&
+                c.GetComponentInParent<InventoryHotbar>() == null && c.gameObject.activeSelf)
             { hidden.Add(c.gameObject); c.gameObject.SetActive(false); }
         var cameraObject=new GameObject("Story Camera"); cameraObject.transform.SetParent(transform);
         cameraObject.tag="MainCamera";
@@ -207,7 +226,9 @@ public partial class StoryCutsceneDirector : MonoBehaviour
             playerRotation = existingPlayer != null ? existingPlayer.rotation : Quaternion.identity,
             storyScene = CurrentScene,
             glassesCollected = glassesCollected,
-            driverSeatFound = driverSeatFound
+            driverSeatFound = driverSeatFound,
+            estateDoorOpened = estateDoorOpened,
+            flashlightCollected = flashlightCollected
         };
     }
     void Restore()
@@ -215,6 +236,7 @@ public partial class StoryCutsceneDirector : MonoBehaviour
         if (!IsPlaying) return;
         IsPlaying=false;
         IsDialogueLinePlaying=false;
+        SetObjective("");
         if (chapterOverlay != null) Destroy(chapterOverlay);
         CleanupFirstPerson();
         RestoreBusSequence();
@@ -228,9 +250,13 @@ public partial class StoryCutsceneDirector : MonoBehaviour
         canvas.gameObject.SetActive(false);
         Cursor.lockState=oldLock; Cursor.visible=oldCursor;
     }
-    void OnDisable() => Stop();
+    void OnDisable()
+    {
+        Stop();
+    }
     void OnDestroy()
     {
+        RestoreWinterWeather();
         if (generatedChapterTick != null) Destroy(generatedChapterTick);
         RestoreTerrainSurface();
         foreach(var material in materials) if(material!=null && Application.isPlaying) Destroy(material);
@@ -293,20 +319,31 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     IEnumerator Say(string who,string words,bool focusSpeaker=true)
     {
         bool restoreMovement = playerMovement != null && playerMovement.enabled;
-        if (restoreMovement) playerMovement.enabled = false;
+        if (restoreMovement) playerMovement.SuspendInput();
         IsDialogueLinePlaying=true;
+        objectiveHandoffPending = true;
+        SetObjective("");
         subtitle.transform.parent.gameObject.SetActive(true);
         subtitle.text=DisplayName(ActorRole(who))+": "+words; subtitle.maxVisibleCharacters=0; subtitle.ForceMeshUpdate(); hint.text="";
         if (focusSpeaker && !FocusInvestigationLine(words)) FocusSpeaker(who);
         int length=subtitle.textInfo.characterCount;
-        for(float shown=0;shown<length;shown+=Time.timeScale>0?Time.unscaledDeltaTime/Mathf.Max(.005f,secondsPerCharacter):0)
-        { subtitle.maxVisibleCharacters=(int)shown; advance=false; yield return null; }
+        float characterTime = Mathf.Max(.005f, secondsPerCharacter);
+        PlayBoyVoice(who, words, length * characterTime);
+        for (float shown = 0; shown < length; shown += Time.timeScale > 0 ? Time.unscaledDeltaTime / characterTime : 0)
+        {
+            UpdateBoyVoicePause();
+            subtitle.maxVisibleCharacters = (int)shown;
+            advance = false;
+            yield return null;
+        }
+        StopBoyVoice();
         subtitle.maxVisibleCharacters=int.MaxValue; advance=false; hint.text="▼";
         yield return null;
         while(!advance) yield return null;
         advance=false; hint.text="";
         if(dialogueAudio!=null && advanceBlip!=null) dialogueAudio.PlayOneShot(advanceBlip,.25f);
         IsDialogueLinePlaying=false;
+        subtitle.transform.parent.gameObject.SetActive(false);
         if (restoreMovement && playerMovement != null) playerMovement.enabled = true;
     }
     IEnumerator SpeakScene(int index)
@@ -319,7 +356,8 @@ public partial class StoryCutsceneDirector : MonoBehaviour
             string who=raw.Substring(0,separator).Trim();
             if(who=="ACTION")
             {
-                if(index>=5 && index<=7) yield return ForestStoryAction(index,raw.Substring(separator+1).Trim());
+                if (index>=5 && index<=7) yield return ForestStoryAction(raw.Substring(separator+1).Trim());
+                else if (index>=8 && index<=10) yield return TrackingStoryAction(raw.Substring(separator+1).Trim());
                 continue;
             }
             if(who=="SFX")continue;
@@ -328,8 +366,17 @@ public partial class StoryCutsceneDirector : MonoBehaviour
     }
     void SetObjective(string text)
     {
-        subtitle.transform.parent.gameObject.SetActive(text.Length>0);
-        subtitle.text=text; subtitle.maxVisibleCharacters=int.MaxValue; hint.text="";
+        text = text == null ? "" : text.Trim();
+        if (currentObjective != text) objectiveAge = 0;
+        currentObjective = text;
+        if (text.Length > 0) objectiveHandoffPending = false;
+        if (objectiveText != null) objectiveText.text = text;
+        if (!IsDialogueLinePlaying && subtitle != null)
+        {
+            subtitle.text=""; hint.text="";
+            subtitle.transform.parent.gameObject.SetActive(false);
+        }
+        if (objectivePanel != null && !HasActiveObjective) objectivePanel.gameObject.SetActive(false);
     }
     void BuildUI()
     {
@@ -345,6 +392,7 @@ public partial class StoryCutsceneDirector : MonoBehaviour
         hint=UIRect("Continue",panel,new Vector2(.88f,.02f),new Vector2(.98f,.22f)).gameObject.AddComponent<TextMeshProUGUI>();
         hint.fontSize=20; hint.alignment=TextAlignmentOptions.Right; hint.raycastTarget=false;
         panel.gameObject.SetActive(false);
+        BuildObjectiveUI();
         var black=UIRect("Black fade",canvas.transform,Vector2.zero,Vector2.one).gameObject.AddComponent<Image>(); black.color=Color.black;
         fade=black.gameObject.AddComponent<CanvasGroup>(); fade.alpha=0; fade.blocksRaycasts=false;
         canvas.gameObject.SetActive(false);
@@ -386,10 +434,25 @@ public partial class StoryCutsceneDirector : MonoBehaviour
         Texture2D art = data.artwork;
         if (art == null && chapter == 1 && data.heading == "CHAPTER 1" && data.subtitle == "THE LAST BUS")
             art = Resources.Load<Texture2D>("Chapter1Title");
+        if (art == null && chapter == 2 && data.heading == "CHAPTER 2" && data.subtitle == "THE FOREST")
+            art = Resources.Load<Texture2D>("Chapter2Title");
+        if (art == null && chapter == 3 && data.heading == "CHAPTER 3" && data.subtitle == "THE HOUSE")
+            art = Resources.Load<Texture2D>("Chapter3Title");
         var title = ChapterLine(content, "Heading", data.heading, art, new Rect(.20f, .46f, .60f, .30f),
             new Vector2(.20f, .46f), new Vector2(.80f, .76f), 140);
         var subtitleLine = ChapterLine(content, "Subtitle", data.subtitle, art, new Rect(.25f, .25f, .50f, .20f),
             new Vector2(.25f, .25f), new Vector2(.75f, .45f), 95);
+        RawImage divider = null;
+        var dividerArtwork = Resources.Load<Texture2D>("Chapter1Title");
+        if (dividerArtwork != null)
+        {
+            divider = UIRect("Chapter divider", content, new Vector2(.25f, .448f), new Vector2(.75f, .46f))
+                .gameObject.AddComponent<RawImage>();
+            divider.texture = dividerArtwork;
+            divider.uvRect = new Rect(.25f, .451f, .50f, .014f);
+            divider.raycastTarget = false;
+            divider.enabled = false;
+        }
         if (chapterTypingSound == null && generatedChapterTick == null)
         {
             const int rate = 22050;
@@ -405,6 +468,7 @@ public partial class StoryCutsceneDirector : MonoBehaviour
         }
         AudioClip tick = chapterTypingSound != null ? chapterTypingSound : generatedChapterTick;
         yield return TypeChapterLine(title, data.heading, tick);
+        if (divider != null) divider.enabled = true;
         yield return WaitUnpaused(chapterLinePause);
         yield return TypeChapterLine(subtitleLine, data.subtitle, tick);
         yield return WaitUnpaused(chapterHoldSeconds);

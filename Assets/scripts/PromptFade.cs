@@ -28,6 +28,15 @@ public class PromptFade : MonoBehaviour
 
     private Coroutine fadeRoutine;
     private PickUp owner;
+    private bool externalVisibility;
+
+    public void SetInteractionVisible(bool visible)
+    {
+        externalVisibility = true;
+        if (visible == playerInside) return;
+        playerInside = visible;
+        FadeTo(visible ? 1 : 0);
+    }
 
     public bool IsReadable(Camera view)
     {
@@ -92,6 +101,7 @@ public class PromptFade : MonoBehaviour
 
     private void Update()
     {
+        if (externalVisibility) return;
         if (owner != null)
         {
             bool eligible = owner.isActiveAndEnabled && owner.CanOfferPickup;
@@ -129,7 +139,7 @@ public class PromptFade : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (owner != null) return;
+        if (owner != null || externalVisibility) return;
         // will work when a Rigidbody is present (recommended but not required with overlap fallback)
         if (!other.CompareTag(playerTag)) return;
         FadeTo(1f);
@@ -137,7 +147,7 @@ public class PromptFade : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (owner != null) return;
+        if (owner != null || externalVisibility) return;
         if (!other.CompareTag(playerTag)) return;
         FadeTo(0f);
     }

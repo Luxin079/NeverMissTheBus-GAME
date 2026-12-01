@@ -26,7 +26,33 @@ public class PickUp : MonoBehaviour
     public bool CanOfferPickup { get; private set; }
     PromptFade prompt;
     public float EffectivePickupRange => itemTag == "BrokenGlasses" ? Mathf.Min(pickupRange * .5f, 1f) : pickupRange;
-    void Awake() { prompt = GetComponentInChildren<PromptFade>(true); }
+    public Sprite ArtworkSprite => (FindArtwork() as SpriteRenderer)?.sprite;
+
+    Renderer FindArtwork()
+    {
+        var model = GetComponent<ItemSpin>()?.objectToSpin;
+        if (model != null && model != transform)
+        {
+            var sprite = model.GetComponentInChildren<SpriteRenderer>(true);
+            if (sprite != null && sprite.sprite != null) return sprite;
+            var mesh = model.GetComponentInChildren<MeshRenderer>(true);
+            if (mesh != null) return mesh;
+        }
+
+        var promptRoot = (prompt != null ? prompt : GetComponentInChildren<PromptFade>(true))?.uiContainer;
+        foreach (var sprite in GetComponentsInChildren<SpriteRenderer>(true))
+            if (sprite.sprite != null && (promptRoot == null || !sprite.transform.IsChildOf(promptRoot.transform))) return sprite;
+        foreach (var mesh in GetComponentsInChildren<MeshRenderer>(true))
+            if (promptRoot == null || !mesh.transform.IsChildOf(promptRoot.transform)) return mesh;
+        return null;
+    }
+
+    Renderer artwork;
+    void Awake()
+    {
+        prompt = GetComponentInChildren<PromptFade>(true);
+        artwork = FindArtwork();
+    }
     void OnDisable() { CanOfferPickup = false; }
 
     public void SetPlayerInRange(bool value, GameObject playerObj)
@@ -56,13 +82,11 @@ public class PickUp : MonoBehaviour
         // from the player's camera to the item artwork, not the prefab pivot/UI.
         var view = player != null ? player.GetComponentInChildren<Camera>(true) : null;
         Vector3 origin = view != null ? view.transform.position : player != null ? player.transform.position : Vector3.zero;
-        Renderer artwork = GetComponentInChildren<SpriteRenderer>();
-        if (artwork == null) artwork = GetComponentInChildren<MeshRenderer>();
         Vector3 target = artwork != null ? artwork.bounds.ClosestPoint(origin) : transform.position;
         float reach = EffectivePickupRange;
         bool inRange = player != null && (origin - target).sqrMagnitude <= reach * reach;
         playerInRange = inRange;
-        bool visible = view != null && view.isActiveAndEnabled && artwork != null && artwork.enabled;
+        bool visible = view != null && view.isActiveAndEnabled && artwork != null && artwork.enabled && artwork.gameObject.activeInHierarchy;
         Vector3 aim = artwork != null ? artwork.bounds.center : target;
         if (visible)
         {
@@ -92,8 +116,9 @@ public class PickUp : MonoBehaviour
         collected = true;
         if (animations == null) animations = inventory.GetComponentInChildren<PlayerAnimations>(true);
         SoundManager.Instance?.PlayAtPoint(pickupSound, transform.position, pickupVolume);
-        if (questItem) inventory.AddQuestItem(itemTag);
-        else inventory.AddItem(itemTag);
+        Sprite icon = (artwork as SpriteRenderer)?.sprite;
+        if (questItem) inventory.AddQuestItem(itemTag, icon);
+        else inventory.AddItem(itemTag, icon);
         if (animations != null) animations.PlayPickupAnimation();
         Collected?.Invoke(this);
         Destroy(gameObject);

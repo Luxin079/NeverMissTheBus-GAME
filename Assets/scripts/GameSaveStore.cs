@@ -14,6 +14,8 @@ public class GameSaveState
     public int storyScene;
     public bool glassesCollected;
     public bool driverSeatFound;
+    public bool estateDoorOpened;
+    public bool flashlightCollected;
 }
 
 [Serializable]

@@ -1,0 +1,1284 @@
+{
+  "lines": [
+    {
+      "scene": 0,
+      "role": "Ethan",
+      "text": "Finally. We're done.",
+      "offset": 0,
+      "samples": 15000,
+      "sourceStart": 42.36,
+      "sourceEnd": 43.1,
+      "speed": 1.184
+    },
+    {
+      "scene": 0,
+      "role": "Lucas",
+      "text": "That was such a long day.",
+      "offset": 15000,
+      "samples": 19200,
+      "sourceStart": 187.2,
+      "sourceEnd": 188.4,
+      "speed": 1.5
+    },
+    {
+      "scene": 0,
+      "role": "Noah",
+      "text": "Come on. We gotta catch the bus.",
+      "offset": 34200,
+      "samples": 22800,
+      "sourceStart": 126.24,
+      "sourceEnd": 127.44,
+      "speed": 1.263
+    },
+    {
+      "scene": 0,
+      "role": "Lucas",
+      "text": "Hey, the bus!",
+      "offset": 57000,
+      "samples": 12000,
+      "sourceStart": 44.4,
+      "sourceEnd": 45.16,
+      "speed": 1.52
+    },
+    {
+      "scene": 0,
+      "role": "Noah",
+      "text": "Oh no!",
+      "offset": 69000,
+      "samples": 7200,
+      "sourceStart": 25.98,
+      "sourceEnd": 26.38,
+      "speed": 1.333
+    },
+    {
+      "scene": 0,
+      "role": "Ethan",
+      "text": "We missed it.",
+      "offset": 76200,
+      "samples": 10800,
+      "sourceStart": 62.84,
+      "sourceEnd": 63.34,
+      "speed": 1.111
+    },
+    {
+      "scene": 0,
+      "role": "Lucas",
+      "text": "Seriously?!",
+      "offset": 87000,
+      "samples": 10800,
+      "sourceStart": 82.48,
+      "sourceEnd": 83.16,
+      "speed": 1.511
+    },
+    {
+      "scene": 0,
+      "role": "Noah",
+      "text": "Wait. There's still one more bus.",
+      "offset": 97800,
+      "samples": 23245,
+      "sourceStart": 109.06,
+      "sourceEnd": 110.28,
+      "speed": 1.26
+    },
+    {
+      "scene": 0,
+      "role": "Lucas",
+      "text": "The last bus?",
+      "offset": 121045,
+      "samples": 12000,
+      "sourceStart": 145.72,
+      "sourceEnd": 146.48,
+      "speed": 1.52
+    },
+    {
+      "scene": 0,
+      "role": "Noah",
+      "text": "Yeah.",
+      "offset": 133045,
+      "samples": 6097,
+      "sourceStart": 175.5,
+      "sourceEnd": 175.82,
+      "speed": 1.26
+    },
+    {
+      "scene": 0,
+      "role": "Ethan",
+      "text": "Well... better than walking all the way home.",
+      "offset": 139142,
+      "samples": 30000,
+      "sourceStart": 134.86,
+      "sourceEnd": 136.34,
+      "speed": 1.184
+    },
+    {
+      "scene": 1,
+      "role": "Lucas",
+      "text": "That bus looks really old.",
+      "offset": 169142,
+      "samples": 19744,
+      "sourceStart": 102.2,
+      "sourceEnd": 103.36,
+      "speed": 1.41
+    },
+    {
+      "scene": 1,
+      "role": "Ethan",
+      "text": "Just get on.",
+      "offset": 188886,
+      "samples": 10199,
+      "sourceStart": 132.8,
+      "sourceEnd": 133.3,
+      "speed": 1.176
+    },
+    {
+      "scene": 1,
+      "role": "Noah",
+      "text": "Yeah. I just wanna go home.",
+      "offset": 199085,
+      "samples": 19800,
+      "sourceStart": 80.96,
+      "sourceEnd": 82.06,
+      "speed": 1.333
+    },
+    {
+      "scene": 1,
+      "role": "Ethan",
+      "text": "Thanks.",
+      "offset": 218885,
+      "samples": 7200,
+      "sourceStart": 123.88,
+      "sourceEnd": 124.22,
+      "speed": 1.133
+    },
+    {
+      "scene": 2,
+      "role": "Lucas",
+      "text": "My mom's gonna be mad.",
+      "offset": 226085,
+      "samples": 15319,
+      "sourceStart": 17.2,
+      "sourceEnd": 18.1,
+      "speed": 1.41
+    },
+    {
+      "scene": 2,
+      "role": "Ethan",
+      "text": "Why?",
+      "offset": 241404,
+      "samples": 5192,
+      "sourceStart": 190.56,
+      "sourceEnd": 190.8,
+      "speed": 1.109
+    },
+    {
+      "scene": 2,
+      "role": "Lucas",
+      "text": "I'm gonna be home late.",
+      "offset": 246596,
+      "samples": 18000,
+      "sourceStart": 68.46,
+      "sourceEnd": 69.58,
+      "speed": 1.493
+    },
+    {
+      "scene": 2,
+      "role": "Noah",
+      "text": "Mine too.",
+      "offset": 264596,
+      "samples": 8002,
+      "sourceStart": 10.86,
+      "sourceEnd": 11.28,
+      "speed": 1.26
+    },
+    {
+      "scene": 2,
+      "role": "Ethan",
+      "text": "I'm tired.",
+      "offset": 272598,
+      "samples": 9000,
+      "sourceStart": 32.18,
+      "sourceEnd": 32.62,
+      "speed": 1.173
+    },
+    {
+      "scene": 2,
+      "role": "Lucas",
+      "text": "Me too.",
+      "offset": 281598,
+      "samples": 8399,
+      "sourceStart": 23.7,
+      "sourceEnd": 24.2,
+      "speed": 1.429
+    },
+    {
+      "scene": 2,
+      "role": "Noah",
+      "text": "We can just sleep until we get there.",
+      "offset": 289997,
+      "samples": 25800,
+      "sourceStart": 74.36,
+      "sourceEnd": 75.72,
+      "speed": 1.265
+    },
+    {
+      "scene": 2,
+      "role": "Ethan",
+      "text": "Wake me up when we're home.",
+      "offset": 315797,
+      "samples": 19200,
+      "sourceStart": 16.02,
+      "sourceEnd": 16.96,
+      "speed": 1.175
+    },
+    {
+      "scene": 3,
+      "role": "Lucas",
+      "text": "AH!",
+      "offset": 334997,
+      "samples": 6000,
+      "sourceStart": 41.92,
+      "sourceEnd": 42.28,
+      "speed": 1.44
+    },
+    {
+      "scene": 3,
+      "role": "Noah",
+      "text": "What was that?!",
+      "offset": 340997,
+      "samples": 12600,
+      "sourceStart": 40.5,
+      "sourceEnd": 41.2,
+      "speed": 1.333
+    },
+    {
+      "scene": 3,
+      "role": "Ethan",
+      "text": "Did we crash?!",
+      "offset": 353597,
+      "samples": 11400,
+      "sourceStart": 38.08,
+      "sourceEnd": 38.64,
+      "speed": 1.179
+    },
+    {
+      "scene": 3,
+      "role": "Lucas",
+      "text": "Why did we stop?",
+      "offset": 364997,
+      "samples": 13800,
+      "sourceStart": 77.58,
+      "sourceEnd": 78.44,
+      "speed": 1.496
+    },
+    {
+      "scene": 3,
+      "role": "Noah",
+      "text": "I don't know.",
+      "offset": 378797,
+      "samples": 11400,
+      "sourceStart": 36.98,
+      "sourceEnd": 37.62,
+      "speed": 1.347
+    },
+    {
+      "scene": 3,
+      "role": "Lucas",
+      "text": "Where is the bus driver?",
+      "offset": 390197,
+      "samples": 18599,
+      "sourceStart": 91.94,
+      "sourceEnd": 93.1,
+      "speed": 1.497
+    },
+    {
+      "scene": 3,
+      "role": "Ethan",
+      "text": "Let's go see.",
+      "offset": 408796,
+      "samples": 9953,
+      "sourceStart": 49.9,
+      "sourceEnd": 50.36,
+      "speed": 1.109
+    },
+    {
+      "scene": 4,
+      "role": "Noah",
+      "text": "He was right there...",
+      "offset": 418749,
+      "samples": 16200,
+      "sourceStart": 24.68,
+      "sourceEnd": 25.54,
+      "speed": 1.274
+    },
+    {
+      "scene": 4,
+      "role": "Ethan",
+      "text": "Maybe he got out.",
+      "offset": 434949,
+      "samples": 13200,
+      "sourceStart": 67.5,
+      "sourceEnd": 68.14,
+      "speed": 1.164
+    },
+    {
+      "scene": 4,
+      "role": "Lucas",
+      "text": "Look.",
+      "offset": 448149,
+      "samples": 6127,
+      "sourceStart": 122.32,
+      "sourceEnd": 122.68,
+      "speed": 1.41
+    },
+    {
+      "scene": 4,
+      "role": "Noah",
+      "text": "Those are his glasses.",
+      "offset": 454276,
+      "samples": 16800,
+      "sourceStart": 138.24,
+      "sourceEnd": 139.18,
+      "speed": 1.343
+    },
+    {
+      "scene": 4,
+      "role": "Ethan",
+      "text": "Why are they broken?",
+      "offset": 471076,
+      "samples": 15000,
+      "sourceStart": 56.86,
+      "sourceEnd": 57.6,
+      "speed": 1.184
+    },
+    {
+      "scene": 4,
+      "role": "Lucas",
+      "text": "Guys...",
+      "offset": 486076,
+      "samples": 8399,
+      "sourceStart": 53.14,
+      "sourceEnd": 53.66,
+      "speed": 1.486
+    },
+    {
+      "scene": 4,
+      "role": "Noah",
+      "text": "What?",
+      "offset": 494475,
+      "samples": 6600,
+      "sourceStart": 148.42,
+      "sourceEnd": 148.78,
+      "speed": 1.309
+    },
+    {
+      "scene": 4,
+      "role": "Lucas",
+      "text": "There's blood.",
+      "offset": 501075,
+      "samples": 10893,
+      "sourceStart": 105.12,
+      "sourceEnd": 105.76,
+      "speed": 1.41
+    },
+    {
+      "scene": 4,
+      "role": "Ethan",
+      "text": "We need to get out of here.",
+      "offset": 511968,
+      "samples": 18175,
+      "sourceStart": 18.3,
+      "sourceEnd": 19.14,
+      "speed": 1.109
+    },
+    {
+      "scene": 5,
+      "role": "Noah",
+      "text": "This isn't our stop.",
+      "offset": 530143,
+      "samples": 13718,
+      "sourceStart": 66.4,
+      "sourceEnd": 67.12,
+      "speed": 1.26
+    },
+    {
+      "scene": 5,
+      "role": "Lucas",
+      "text": "Where are we?",
+      "offset": 543861,
+      "samples": 11914,
+      "sourceStart": 15.2,
+      "sourceEnd": 15.9,
+      "speed": 1.41
+    },
+    {
+      "scene": 5,
+      "role": "Ethan",
+      "text": "I don't know.",
+      "offset": 555775,
+      "samples": 10800,
+      "sourceStart": 55.64,
+      "sourceEnd": 56.18,
+      "speed": 1.2
+    },
+    {
+      "scene": 5,
+      "role": "Lucas",
+      "text": "Where is everyone?",
+      "offset": 566575,
+      "samples": 15000,
+      "sourceStart": 121.3,
+      "sourceEnd": 122.24,
+      "speed": 1.504
+    },
+    {
+      "scene": 5,
+      "role": "Noah",
+      "text": "Maybe we should ask someone for help.",
+      "offset": 581575,
+      "samples": 25800,
+      "sourceStart": 11.36,
+      "sourceEnd": 12.8,
+      "speed": 1.34
+    },
+    {
+      "scene": 5,
+      "role": "Lucas",
+      "text": "The track keeps going into the woods.",
+      "offset": 607375,
+      "samples": 26400,
+      "sourceStart": 146.58,
+      "sourceEnd": 148.14,
+      "speed": 1.418
+    },
+    {
+      "scene": 5,
+      "role": "Noah",
+      "text": "Maybe it leads somewhere with a phone.",
+      "offset": 633775,
+      "samples": 26400,
+      "sourceStart": 119.6,
+      "sourceEnd": 121.08,
+      "speed": 1.345
+    },
+    {
+      "scene": 5,
+      "role": "Ethan",
+      "text": "Let's find out.",
+      "offset": 660175,
+      "samples": 11999,
+      "sourceStart": 115.74,
+      "sourceEnd": 116.3,
+      "speed": 1.12
+    },
+    {
+      "scene": 6,
+      "role": "Ethan",
+      "text": "Guys...",
+      "offset": 672174,
+      "samples": 7200,
+      "sourceStart": 73.12,
+      "sourceEnd": 73.46,
+      "speed": 1.133
+    },
+    {
+      "scene": 6,
+      "role": "Lucas",
+      "text": "There's a cabin up ahead.",
+      "offset": 679374,
+      "samples": 19200,
+      "sourceStart": 84.22,
+      "sourceEnd": 85.42,
+      "speed": 1.5
+    },
+    {
+      "scene": 6,
+      "role": "Noah",
+      "text": "Let's see if anyone's inside.",
+      "offset": 698574,
+      "samples": 20959,
+      "sourceStart": 103.94,
+      "sourceEnd": 105.04,
+      "speed": 1.26
+    },
+    {
+      "scene": 7,
+      "role": "Noah",
+      "text": "Ranger Station. That's what it says above the door.",
+      "offset": 719533,
+      "samples": 34200,
+      "sourceStart": 33.62,
+      "sourceEnd": 35.66,
+      "speed": 1.432
+    },
+    {
+      "scene": 7,
+      "role": "Lucas",
+      "text": "Think they have a phone?",
+      "offset": 753733,
+      "samples": 18599,
+      "sourceStart": 69.66,
+      "sourceEnd": 70.82,
+      "speed": 1.497
+    },
+    {
+      "scene": 7,
+      "role": "Ethan",
+      "text": "Let's knock.",
+      "offset": 772332,
+      "samples": 10199,
+      "sourceStart": 45.24,
+      "sourceEnd": 45.74,
+      "speed": 1.176
+    },
+    {
+      "scene": 7,
+      "role": "Noah",
+      "text": "No answer.",
+      "offset": 782531,
+      "samples": 8383,
+      "sourceStart": 101.68,
+      "sourceEnd": 102.12,
+      "speed": 1.26
+    },
+    {
+      "scene": 8,
+      "role": "Lucas",
+      "text": "Is that the ranger?",
+      "offset": 790914,
+      "samples": 13617,
+      "sourceStart": 63.42,
+      "sourceEnd": 64.22,
+      "speed": 1.41
+    },
+    {
+      "scene": 8,
+      "role": "Noah",
+      "text": "He's dead.",
+      "offset": 804531,
+      "samples": 8383,
+      "sourceStart": 7.74,
+      "sourceEnd": 8.18,
+      "speed": 1.26
+    },
+    {
+      "scene": 8,
+      "role": "Ethan",
+      "text": "What happened to the forest ranger?",
+      "offset": 812914,
+      "samples": 24000,
+      "sourceStart": 97.36,
+      "sourceEnd": 98.54,
+      "speed": 1.18
+    },
+    {
+      "scene": 8,
+      "role": "Lucas",
+      "text": "Why is all of this happening?",
+      "offset": 836914,
+      "samples": 21446,
+      "sourceStart": 98.7,
+      "sourceEnd": 99.96,
+      "speed": 1.41
+    },
+    {
+      "scene": 8,
+      "role": "Ethan",
+      "text": "Do you think the bus driver had something to do with this?",
+      "offset": 858360,
+      "samples": 37800,
+      "sourceStart": 93.94,
+      "sourceEnd": 95.8,
+      "speed": 1.181
+    },
+    {
+      "scene": 8,
+      "role": "Noah",
+      "text": "I don't know. But we need to find him.",
+      "offset": 896160,
+      "samples": 26400,
+      "sourceStart": 100.12,
+      "sourceEnd": 101.6,
+      "speed": 1.345
+    },
+    {
+      "scene": 8,
+      "role": "Noah",
+      "text": "Mass, let him smell the driver's glasses. He might pick up his scent.",
+      "offset": 922560,
+      "samples": 45000,
+      "sourceStart": 8.26,
+      "sourceEnd": 10.78,
+      "speed": 1.344
+    },
+    {
+      "scene": 8,
+      "role": "Noah",
+      "text": "Maybe he knows where the bus driver is.",
+      "offset": 967560,
+      "samples": 27000,
+      "sourceStart": 136.62,
+      "sourceEnd": 138.12,
+      "speed": 1.333
+    },
+    {
+      "scene": 8,
+      "role": "Lucas",
+      "text": "He's looking at the back door.",
+      "offset": 994560,
+      "samples": 22199,
+      "sourceStart": 75.94,
+      "sourceEnd": 77.32,
+      "speed": 1.492
+    },
+    {
+      "scene": 8,
+      "role": "Ethan",
+      "text": "Yeah. Let's follow him.",
+      "offset": 1016759,
+      "samples": 16800,
+      "sourceStart": 108.2,
+      "sourceEnd": 108.98,
+      "speed": 1.114
+    },
+    {
+      "scene": 8,
+      "role": "Ethan",
+      "text": "A flashlight. That could come in handy.",
+      "offset": 1033559,
+      "samples": 26400,
+      "sourceStart": 113.36,
+      "sourceEnd": 114.66,
+      "speed": 1.182
+    },
+    {
+      "scene": 9,
+      "role": "Noah",
+      "text": "He was right there.",
+      "offset": 1059959,
+      "samples": 12956,
+      "sourceStart": 72.34,
+      "sourceEnd": 73.02,
+      "speed": 1.26
+    },
+    {
+      "scene": 9,
+      "role": "Lucas",
+      "text": "Where did he go?!",
+      "offset": 1072915,
+      "samples": 14400,
+      "sourceStart": 189.58,
+      "sourceEnd": 190.48,
+      "speed": 1.5
+    },
+    {
+      "scene": 9,
+      "role": "Ethan",
+      "text": "We gotta go right now.",
+      "offset": 1087315,
+      "samples": 16200,
+      "sourceStart": 22.82,
+      "sourceEnd": 23.62,
+      "speed": 1.185
+    },
+    {
+      "scene": 9,
+      "role": "Lucas",
+      "text": "We have to follow the dog. Fast!",
+      "offset": 1103515,
+      "samples": 23400,
+      "sourceStart": 20.72,
+      "sourceEnd": 22.18,
+      "speed": 1.497
+    },
+    {
+      "scene": 10,
+      "role": "Lucas",
+      "text": "Where are we?",
+      "offset": 1126915,
+      "samples": 12000,
+      "sourceStart": 31.22,
+      "sourceEnd": 31.98,
+      "speed": 1.52
+    },
+    {
+      "scene": 10,
+      "role": "Noah",
+      "text": "Do you really think the bus driver is in there?",
+      "offset": 1138915,
+      "samples": 31800,
+      "sourceStart": 87.04,
+      "sourceEnd": 88.82,
+      "speed": 1.343
+    },
+    {
+      "scene": 10,
+      "role": "Ethan",
+      "text": "I don't know.",
+      "offset": 1170715,
+      "samples": 10800,
+      "sourceStart": 47.18,
+      "sourceEnd": 47.72,
+      "speed": 1.2
+    },
+    {
+      "scene": 10,
+      "role": "Noah",
+      "text": "This house doesn't look safe. Is it worth going in? What if whoever hurt the driver is still in there?",
+      "offset": 1181515,
+      "samples": 64782,
+      "sourceStart": 4.18,
+      "sourceEnd": 7.58,
+      "speed": 1.26
+    },
+    {
+      "scene": 10,
+      "role": "Ethan",
+      "text": "We have to find out if he's still alive. He's the only one who can get us home from here.",
+      "offset": 1246297,
+      "samples": 56400,
+      "sourceStart": 116.68,
+      "sourceEnd": 119.46,
+      "speed": 1.183
+    },
+    {
+      "scene": 10,
+      "role": "Lucas",
+      "text": "The dog's telling us to go this way. Come on. Let's pull the gate open.",
+      "offset": 1302697,
+      "samples": 46800,
+      "sourceStart": 88.9,
+      "sourceEnd": 91.82,
+      "speed": 1.497
+    },
+    {
+      "scene": 11,
+      "role": "Lucas",
+      "text": "Hello?",
+      "offset": 1349497,
+      "samples": 7800,
+      "sourceStart": 27.52,
+      "sourceEnd": 28.0,
+      "speed": 1.477
+    },
+    {
+      "scene": 11,
+      "role": "Noah",
+      "text": "Is anyone here?",
+      "offset": 1357297,
+      "samples": 12575,
+      "sourceStart": 110.36,
+      "sourceEnd": 111.02,
+      "speed": 1.26
+    },
+    {
+      "scene": 11,
+      "role": "Lucas",
+      "text": "AH!",
+      "offset": 1369872,
+      "samples": 6000,
+      "sourceStart": 169.66,
+      "sourceEnd": 170.02,
+      "speed": 1.44
+    },
+    {
+      "scene": 11,
+      "role": "Ethan",
+      "text": "Open it!",
+      "offset": 1375872,
+      "samples": 7789,
+      "sourceStart": 54.02,
+      "sourceEnd": 54.38,
+      "speed": 1.109
+    },
+    {
+      "scene": 11,
+      "role": "Ethan",
+      "text": "It's stuck!",
+      "offset": 1383661,
+      "samples": 9600,
+      "sourceStart": 189.02,
+      "sourceEnd": 189.5,
+      "speed": 1.2
+    },
+    {
+      "scene": 11,
+      "role": "Noah",
+      "text": "Move!",
+      "offset": 1393261,
+      "samples": 5716,
+      "sourceStart": 65.96,
+      "sourceEnd": 66.26,
+      "speed": 1.26
+    },
+    {
+      "scene": 11,
+      "role": "Noah",
+      "text": "It won't open!",
+      "offset": 1398977,
+      "samples": 10288,
+      "sourceStart": 93.32,
+      "sourceEnd": 93.86,
+      "speed": 1.26
+    },
+    {
+      "scene": 11,
+      "role": "Lucas",
+      "text": "We're trapped.",
+      "offset": 1409265,
+      "samples": 12600,
+      "sourceStart": 130.94,
+      "sourceEnd": 131.72,
+      "speed": 1.486
+    },
+    {
+      "scene": 11,
+      "role": "Ethan",
+      "text": "Something's here.",
+      "offset": 1421865,
+      "samples": 13200,
+      "sourceStart": 54.8,
+      "sourceEnd": 55.44,
+      "speed": 1.164
+    },
+    {
+      "scene": 12,
+      "role": "Noah",
+      "text": "We need to find another way out.",
+      "offset": 1435065,
+      "samples": 22800,
+      "sourceStart": 2.78,
+      "sourceEnd": 4.06,
+      "speed": 1.347
+    },
+    {
+      "scene": 12,
+      "role": "Lucas",
+      "text": "Maybe there's a back door.",
+      "offset": 1457865,
+      "samples": 19800,
+      "sourceStart": 111.14,
+      "sourceEnd": 112.38,
+      "speed": 1.503
+    },
+    {
+      "scene": 12,
+      "role": "Ethan",
+      "text": "Let's look.",
+      "offset": 1477665,
+      "samples": 8222,
+      "sourceStart": 103.44,
+      "sourceEnd": 103.82,
+      "speed": 1.109
+    },
+    {
+      "scene": 12,
+      "role": "Lucas",
+      "text": "Look at this.",
+      "offset": 1485887,
+      "samples": 12000,
+      "sourceStart": 26.46,
+      "sourceEnd": 27.22,
+      "speed": 1.52
+    },
+    {
+      "scene": 12,
+      "role": "Noah",
+      "text": "That's from our bus.",
+      "offset": 1497887,
+      "samples": 15600,
+      "sourceStart": 112.46,
+      "sourceEnd": 113.28,
+      "speed": 1.262
+    },
+    {
+      "scene": 12,
+      "role": "Ethan",
+      "text": "Why is it here?",
+      "offset": 1513487,
+      "samples": 11999,
+      "sourceStart": 32.86,
+      "sourceEnd": 33.42,
+      "speed": 1.12
+    },
+    {
+      "scene": 12,
+      "role": "Lucas",
+      "text": "His jacket...",
+      "offset": 1525486,
+      "samples": 12000,
+      "sourceStart": 133.94,
+      "sourceEnd": 134.7,
+      "speed": 1.52
+    },
+    {
+      "scene": 12,
+      "role": "Noah",
+      "text": "His keys...",
+      "offset": 1537486,
+      "samples": 8764,
+      "sourceStart": 188.48,
+      "sourceEnd": 188.94,
+      "speed": 1.26
+    },
+    {
+      "scene": 12,
+      "role": "Ethan",
+      "text": "Everything is here.",
+      "offset": 1546250,
+      "samples": 14400,
+      "sourceStart": 122.76,
+      "sourceEnd": 123.46,
+      "speed": 1.167
+    },
+    {
+      "scene": 12,
+      "role": "Lucas",
+      "text": "Did you hear that?",
+      "offset": 1560650,
+      "samples": 15000,
+      "sourceStart": 59.24,
+      "sourceEnd": 60.18,
+      "speed": 1.504
+    },
+    {
+      "scene": 12,
+      "role": "Noah",
+      "text": "Yeah.",
+      "offset": 1575650,
+      "samples": 5716,
+      "sourceStart": 139.26,
+      "sourceEnd": 139.56,
+      "speed": 1.26
+    },
+    {
+      "scene": 12,
+      "role": "Ethan",
+      "text": "Someone's upstairs.",
+      "offset": 1581366,
+      "samples": 14400,
+      "sourceStart": 48.12,
+      "sourceEnd": 48.82,
+      "speed": 1.167
+    },
+    {
+      "scene": 13,
+      "role": "Lucas",
+      "text": "Who's there?",
+      "offset": 1595766,
+      "samples": 11400,
+      "sourceStart": 106.32,
+      "sourceEnd": 107.04,
+      "speed": 1.516
+    },
+    {
+      "scene": 13,
+      "role": "Noah",
+      "text": "Hello?",
+      "offset": 1607166,
+      "samples": 6097,
+      "sourceStart": 168.12,
+      "sourceEnd": 168.44,
+      "speed": 1.26
+    },
+    {
+      "scene": 13,
+      "role": "Ethan",
+      "text": "Wait...",
+      "offset": 1613263,
+      "samples": 6923,
+      "sourceStart": 167.08,
+      "sourceEnd": 167.4,
+      "speed": 1.109
+    },
+    {
+      "scene": 13,
+      "role": "Ethan",
+      "text": "Those are the same shoes.",
+      "offset": 1620186,
+      "samples": 18000,
+      "sourceStart": 124.72,
+      "sourceEnd": 125.6,
+      "speed": 1.173
+    },
+    {
+      "scene": 13,
+      "role": "Lucas",
+      "text": "The bus driver...",
+      "offset": 1638186,
+      "samples": 14400,
+      "sourceStart": 96.18,
+      "sourceEnd": 97.08,
+      "speed": 1.5
+    },
+    {
+      "scene": 13,
+      "role": "Noah",
+      "text": "He's here.",
+      "offset": 1652586,
+      "samples": 9526,
+      "sourceStart": 19.32,
+      "sourceEnd": 19.82,
+      "speed": 1.26
+    },
+    {
+      "scene": 13,
+      "role": "Lucas",
+      "text": "RUN!",
+      "offset": 1662112,
+      "samples": 6600,
+      "sourceStart": 46.0,
+      "sourceEnd": 46.42,
+      "speed": 1.527
+    },
+    {
+      "scene": 14,
+      "role": "Noah",
+      "text": "Where do we go?!",
+      "offset": 1668712,
+      "samples": 13200,
+      "sourceStart": 39.68,
+      "sourceEnd": 40.42,
+      "speed": 1.345
+    },
+    {
+      "scene": 14,
+      "role": "Ethan",
+      "text": "I don't know!",
+      "offset": 1681912,
+      "samples": 10800,
+      "sourceStart": 172.64,
+      "sourceEnd": 173.18,
+      "speed": 1.2
+    },
+    {
+      "scene": 14,
+      "role": "Lucas",
+      "text": "He's coming!",
+      "offset": 1692712,
+      "samples": 11400,
+      "sourceStart": 57.9,
+      "sourceEnd": 58.62,
+      "speed": 1.516
+    },
+    {
+      "scene": 14,
+      "role": "Noah",
+      "text": "Close the door!",
+      "offset": 1704112,
+      "samples": 12600,
+      "sourceStart": 61.36,
+      "sourceEnd": 62.06,
+      "speed": 1.333
+    },
+    {
+      "scene": 14,
+      "role": "Ethan",
+      "text": "Hold it!",
+      "offset": 1716712,
+      "samples": 7356,
+      "sourceStart": 58.82,
+      "sourceEnd": 59.16,
+      "speed": 1.109
+    },
+    {
+      "scene": 14,
+      "role": "Lucas",
+      "text": "He's trying to get in!",
+      "offset": 1724068,
+      "samples": 17400,
+      "sourceStart": 129.48,
+      "sourceEnd": 130.56,
+      "speed": 1.49
+    },
+    {
+      "scene": 14,
+      "role": "Noah",
+      "text": "We need to find a way out!",
+      "offset": 1741468,
+      "samples": 19053,
+      "sourceStart": 71.06,
+      "sourceEnd": 72.06,
+      "speed": 1.26
+    },
+    {
+      "scene": 15,
+      "role": "Lucas",
+      "text": "Look at all these pictures.",
+      "offset": 1760521,
+      "samples": 20400,
+      "sourceStart": 85.6,
+      "sourceEnd": 86.8,
+      "speed": 1.412
+    },
+    {
+      "scene": 15,
+      "role": "Noah",
+      "text": "That's the bus driver.",
+      "offset": 1780921,
+      "samples": 16800,
+      "sourceStart": 128.16,
+      "sourceEnd": 129.1,
+      "speed": 1.343
+    },
+    {
+      "scene": 15,
+      "role": "Ethan",
+      "text": "And that's the house.",
+      "offset": 1797721,
+      "samples": 15599,
+      "sourceStart": 29.84,
+      "sourceEnd": 30.6,
+      "speed": 1.169
+    },
+    {
+      "scene": 15,
+      "role": "Lucas",
+      "text": "So he was here before.",
+      "offset": 1813320,
+      "samples": 16340,
+      "sourceStart": 13.12,
+      "sourceEnd": 14.08,
+      "speed": 1.41
+    },
+    {
+      "scene": 15,
+      "role": "Noah",
+      "text": "Something happened to him.",
+      "offset": 1829660,
+      "samples": 19199,
+      "sourceStart": 64.8,
+      "sourceEnd": 65.88,
+      "speed": 1.35
+    },
+    {
+      "scene": 15,
+      "role": "Ethan",
+      "text": "He's not himself anymore.",
+      "offset": 1848859,
+      "samples": 18000,
+      "sourceStart": 35.94,
+      "sourceEnd": 36.82,
+      "speed": 1.173
+    },
+    {
+      "scene": 15,
+      "role": "Lucas",
+      "text": "What do we do?",
+      "offset": 1866859,
+      "samples": 12595,
+      "sourceStart": 73.54,
+      "sourceEnd": 74.28,
+      "speed": 1.41
+    },
+    {
+      "scene": 15,
+      "role": "Noah",
+      "text": "We have to get out.",
+      "offset": 1879454,
+      "samples": 15000,
+      "sourceStart": 131.88,
+      "sourceEnd": 132.72,
+      "speed": 1.344
+    },
+    {
+      "scene": 16,
+      "role": "Ethan",
+      "text": "I got it!",
+      "offset": 1894454,
+      "samples": 7789,
+      "sourceStart": 52.7,
+      "sourceEnd": 53.06,
+      "speed": 1.109
+    },
+    {
+      "scene": 16,
+      "role": "Lucas",
+      "text": "Open it!",
+      "offset": 1902243,
+      "samples": 9000,
+      "sourceStart": 43.26,
+      "sourceEnd": 43.82,
+      "speed": 1.493
+    },
+    {
+      "scene": 16,
+      "role": "Noah",
+      "text": "GO!",
+      "offset": 1911243,
+      "samples": 4572,
+      "sourceStart": 41.28,
+      "sourceEnd": 41.52,
+      "speed": 1.26
+    },
+    {
+      "scene": 16,
+      "role": "Lucas",
+      "text": "RUN!",
+      "offset": 1915815,
+      "samples": 6600,
+      "sourceStart": 39.12,
+      "sourceEnd": 39.54,
+      "speed": 1.527
+    },
+    {
+      "scene": 17,
+      "role": "Lucas",
+      "text": "Are we safe?",
+      "offset": 1922415,
+      "samples": 11400,
+      "sourceStart": 83.38,
+      "sourceEnd": 84.1,
+      "speed": 1.516
+    },
+    {
+      "scene": 17,
+      "role": "Noah",
+      "text": "I... I think so.",
+      "offset": 1933815,
+      "samples": 13200,
+      "sourceStart": 28.08,
+      "sourceEnd": 28.86,
+      "speed": 1.418
+    },
+    {
+      "scene": 17,
+      "role": "Ethan",
+      "text": "Where do we go now?",
+      "offset": 1947015,
+      "samples": 14280,
+      "sourceStart": 19.96,
+      "sourceEnd": 20.62,
+      "speed": 1.109
+    },
+    {
+      "scene": 17,
+      "role": "Lucas",
+      "text": "He's still in there.",
+      "offset": 1961295,
+      "samples": 14297,
+      "sourceStart": 139.98,
+      "sourceEnd": 140.82,
+      "speed": 1.41
+    },
+    {
+      "scene": 17,
+      "role": "Noah",
+      "text": "We can't go back.",
+      "offset": 1975592,
+      "samples": 13718,
+      "sourceStart": 14.26,
+      "sourceEnd": 14.98,
+      "speed": 1.26
+    },
+    {
+      "scene": 17,
+      "role": "Ethan",
+      "text": "Let's just go home.",
+      "offset": 1989310,
+      "samples": 14400,
+      "sourceStart": 141.36,
+      "sourceEnd": 142.06,
+      "speed": 1.167
+    }
+  ]
+}

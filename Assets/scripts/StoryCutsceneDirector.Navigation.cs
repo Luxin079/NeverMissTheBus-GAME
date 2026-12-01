@@ -7,7 +7,7 @@ public partial class StoryCutsceneDirector
     [Min(.2f)] public float companionPathCell = .6f;
     [Min(.05f)] public float companionClearance = .22f;
     [Min(.1f)] public float companionStepHeight = .35f;
-    [Min(0)] public float companionWanderRadius = 2f;
+    [Min(0)] public float companionWanderRadius = .62f;
     class CompanionRoute
     {
         public List<Vector3> points = new List<Vector3>();
@@ -108,22 +108,28 @@ public partial class StoryCutsceneDirector
     Vector3 CompanionWaypoint(Transform actor, Vector3 target, bool canWander)
     {
         if(!companionRoutes.TryGetValue(actor,out var route))
-        { route=new CompanionRoute {nextWander=Time.time+Random.Range(4f,8f)};companionRoutes.Add(actor,route); }
+        { route=new CompanionRoute {nextWander=Time.time+Random.Range(8f,15f)};companionRoutes.Add(actor,route); }
         var visual=actor.GetComponentInChildren<Renderer>();
         Vector3 feet=actor.position;feet.y=visual!=null?visual.bounds.min.y:feet.y;
-        if(canWander && companionWanderRadius>0 && Vector3.ProjectOnPlane(feet-target,Vector3.up).sqrMagnitude < 16)
+        if(canWander && companionWanderRadius>0 && HorizontalDistance(feet,target)<1.25f)
         {
             if(Time.time>=route.nextWander)
             {
-                Vector2 offset=Random.insideUnitCircle*companionWanderRadius;
-                route.wander=target+new Vector3(offset.x,0,offset.y);
-                route.nextWander=Time.time+Random.Range(5f,10f);route.nextPlan=0;
+                Vector3 offset=actor.forward*Random.Range(.36f,.85f)+actor.right*Random.Range(-.55f,.55f);
+                route.wander=target+offset*companionWanderRadius;
+                route.nextWander=Time.time+Random.Range(11f,18f);route.nextPlan=0;
             }
             if(route.wander!=Vector3.zero)target=route.wander;
         }
         else route.wander=Vector3.zero;
+        target.y=feet.y;
+        if(NavigationGround(target,out var direct) && NavigationEdge(feet,direct))
+        {
+            route.nextPlan=0;
+            return direct+Vector3.up*(actor.position.y-feet.y);
+        }
         if(Time.time>=route.nextPlan)
-        {route.points=FindCompanionPath(feet,target);route.nextPlan=Time.time+Random.Range(.8f,1.2f);}
+        {route.points=FindCompanionPath(feet,target);route.nextPlan=Time.time+(canWander ? .95f : .42f);}
         while(route.points.Count>0 && Vector3.ProjectOnPlane(route.points[0]-feet,Vector3.up).sqrMagnitude<.08f)
             route.points.RemoveAt(0);
         return route.points.Count>0 ? route.points[0]+Vector3.up*(actor.position.y-feet.y) : actor.position;

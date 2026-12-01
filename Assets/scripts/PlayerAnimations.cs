@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerAnimations : MonoBehaviour
 {
@@ -13,9 +15,13 @@ public class PlayerAnimations : MonoBehaviour
     private Coroutine currentAnimation;
     private Material foregroundMaterial;
     private Material originalMaterial;
+    private InventorySystem inventory;
+    private readonly List<Renderer> hiddenRenderers = new();
+    private readonly List<Graphic> hiddenGraphics = new();
 
     private void Awake()
     {
+        inventory = GetComponentInParent<InventorySystem>(true);
         if (animationSpriteRenderer != null)
         {
             originalMaterial = animationSpriteRenderer.sharedMaterial;
@@ -32,9 +38,7 @@ public class PlayerAnimations : MonoBehaviour
 
     private void OnDisable()
     {
-        if (currentAnimation != null) StopCoroutine(currentAnimation);
-        currentAnimation = null;
-        if (animationSpriteRenderer != null) animationSpriteRenderer.enabled = false;
+        CancelPickupAnimation();
     }
 
     private void OnDestroy()
@@ -51,18 +55,16 @@ public class PlayerAnimations : MonoBehaviour
             Debug.LogWarning("Assign a SpriteRenderer and pickup frames to PlayerAnimations.", this);
             return;
         }
-        if (!gameObject.activeInHierarchy) return;
-        if (currentAnimation != null)
-            StopCoroutine(currentAnimation);
+        if (!isActiveAndEnabled) return;
+        CancelPickupAnimation();
+        if (inventory != null) inventory.SlotsChanged += HideHeldArtwork;
+        HideHeldArtwork();
 
         currentAnimation = StartCoroutine(PlayAnimation(pickupFrames, pickupFrameTime));
     }
 
     private IEnumerator PlayAnimation(Sprite[] frames, float frameTime)
     {
-        if (frames == null || frames.Length == 0)
-            yield break;
-
         animationSpriteRenderer.enabled = true;
 
         foreach (Sprite frame in frames)
@@ -71,7 +73,52 @@ public class PlayerAnimations : MonoBehaviour
             yield return new WaitForSecondsRealtime(Mathf.Max(.01f, frameTime));
         }
 
-        animationSpriteRenderer.enabled = false;
         currentAnimation = null;
+        FinishPickupAnimation();
+    }
+
+    private void CancelPickupAnimation()
+    {
+        if (currentAnimation != null) StopCoroutine(currentAnimation);
+        currentAnimation = null;
+        FinishPickupAnimation();
+    }
+
+    private void FinishPickupAnimation()
+    {
+        if (animationSpriteRenderer != null) animationSpriteRenderer.enabled = false;
+        if (inventory != null) inventory.SlotsChanged -= HideHeldArtwork;
+        RestoreHeldArtwork();
+    }
+
+    private void HideHeldArtwork()
+    {
+        RestoreHeldArtwork();
+        if (inventory == null || !inventory.TryGetSlot(inventory.SelectedSlot, out var item, out _) ||
+            item.firstPersonObject == null) return;
+
+        // Hide the artwork without unequipping the item or turning off its light.
+        foreach (var renderer in item.firstPersonObject.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer == animationSpriteRenderer || renderer.forceRenderingOff) continue;
+            renderer.forceRenderingOff = true;
+            hiddenRenderers.Add(renderer);
+        }
+        foreach (var graphic in item.firstPersonObject.GetComponentsInChildren<Graphic>(true))
+        {
+            if (!graphic.enabled) continue;
+            graphic.enabled = false;
+            hiddenGraphics.Add(graphic);
+        }
+    }
+
+    private void RestoreHeldArtwork()
+    {
+        foreach (var renderer in hiddenRenderers)
+            if (renderer != null) renderer.forceRenderingOff = false;
+        foreach (var graphic in hiddenGraphics)
+            if (graphic != null) graphic.enabled = true;
+        hiddenRenderers.Clear();
+        hiddenGraphics.Clear();
     }
 }

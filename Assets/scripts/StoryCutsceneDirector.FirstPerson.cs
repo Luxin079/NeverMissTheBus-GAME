@@ -21,6 +21,8 @@ public partial class StoryCutsceneDirector
     [Tooltip("Static front-of-school shot shown through the opening fade.")]
     public Vector3 schoolEstablishingCameraOffset = new Vector3(-8, 6.5f, 17);
     public float schoolEstablishingLookHeight = 2.8f;
+    [Tooltip("Optional target for the opening wide shot. The school exit is used when empty.")]
+    public Transform schoolEstablishingFocus;
     [Min(0)] public float schoolExitStaggerSeconds = .8f;
     public Vector3 speakerCameraOffset = new Vector3(-2.5f, 2.2f, -4.5f);
     [Tooltip("Close speaker shot at school: sideways, height above face, distance in front.")]
@@ -62,10 +64,6 @@ public partial class StoryCutsceneDirector
     readonly Dictionary<Transform, float> bobPhase = new Dictionary<Transform, float>();
     readonly Dictionary<Transform, float> bobOffset = new Dictionary<Transform, float>();
     MaterialPropertyBlock walkBobProperties;
-    [Header("Back sprite colour matching")]
-    [Range(0, 1)] public float backSpriteSaturation = .65f;
-    [Range(.1f, 1.5f)] public float backSpriteBrightness = .67f;
-    public Color backSpriteTint = new Color(.94f, .97f, 1f);
 
     void GroundStandingFriends()
     {
@@ -114,7 +112,7 @@ public partial class StoryCutsceneDirector
             bobPhase.TryGetValue(actor, out float phase);
             bobOffset.TryGetValue(actor, out float offset);
             // Ignore staging teleports and animate only actual horizontal travel.
-            bool moving = actor.gameObject.activeInHierarchy && !seatedSpriteActors.Contains(actor)
+            bool moving = actor.gameObject.activeInHierarchy && !seatedSpriteActors.Contains(actor) && !gatePullActive
                 && !IsDialogueLinePlaying && distance > .0005f && distance < .5f;
             if (moving) phase = Mathf.Repeat(phase + distance / Mathf.Max(.2f, walkBobStride) * Mathf.PI * 2, Mathf.PI * 2);
             float target = moving ? (1 - Mathf.Cos(phase)) * .5f * walkBobHeight : 0;
@@ -131,7 +129,7 @@ public partial class StoryCutsceneDirector
     }
     [Header("Companion follow")]
     [Min(.1f)] public float friendFollowStartDistance = .55f;
-    [Min(.1f)] public float friendTrailingDistance = 2.1f;
+    [Min(.1f)] public float friendTrailingDistance = 1.48f;
     [Min(.1f)] public float friendFollowStopDistance = .25f;
     [Header("Boy visuals")]
     [Tooltip("Optional body renderer of the Player. Boys match this model's width and height, including SpriteRenderers. Defaults to the renderer on the Player.")]
@@ -170,7 +168,6 @@ public partial class StoryCutsceneDirector
 
     readonly Dictionary<string, Transform> friends = new Dictionary<string, Transform>();
     readonly Dictionary<string, Vector3> standingScales = new Dictionary<string, Vector3>();
-    readonly Dictionary<string, Vector3> friendFollowVelocity = new Dictionary<string, Vector3>();
     readonly List<GameObject> spawnedVisuals = new List<GameObject>();
     AudioSource dialogueAudio;
     AudioClip advanceBlip;
@@ -280,13 +277,16 @@ public partial class StoryCutsceneDirector
 
     void LateUpdate()
     {
+        UpdateObjectiveHud();
         UpdateStoryMusic();
         if (IsPlaying) UpdateNightSounds();
         if (!IsPlaying || Time.timeScale <= 0) return;
         UpdateInteriorAtmosphere();
+        UpdateWinterWeather();
         UpdateWalkingBob();
         MatchFriendSizes();
         UpdateDirectionalSprites();
+        UpdateDogBillboard();
         GroundStandingFriends();
         if (!cinematicCamera)
         {
@@ -436,6 +436,7 @@ public partial class StoryCutsceneDirector
 
     Vector3 ActorLookPoint(Transform actor)
     {
+        if (actor == trailLook) return actor.position;
         var renderer = actor.GetComponentInChildren<Renderer>();
         return renderer != null ? renderer.bounds.center + Vector3.up * renderer.bounds.size.y * .28f
             : actor.position + Vector3.up * speakerLookHeight;
@@ -503,8 +504,70 @@ public partial class StoryCutsceneDirector
     }
 
     readonly List<Sprite> winterSprites = new List<Sprite>();
+    readonly Dictionary<Texture2D, float> crouchFaceStarts = new();
     SpriteRenderer playerSpriteVisual;
     readonly Dictionary<Transform, Sprite[]> directionalSprites = new Dictionary<Transform, Sprite[]>();
+    static readonly string[] CrouchArtwork = { "MassCrouch", "DimashCrouch", "AremiCrouch" };
+    // Collar heights measured from the top of the standing and crouching artwork.
+    static readonly Vector2[] CrouchCollars = { new(.411f,.418f), new(.416f,.421f), new(.417f,.428f) };
+
+    Sprite CreateCrouchSprite(int role, Sprite standing)
+    {
+        var texture = Resources.Load<Texture2D>("Characters/" + CrouchArtwork[role]);
+        if (texture == null || !texture.isReadable) return null;
+        Color32[] pixels = texture.GetPixels32();
+        Rect bounds = OpaqueSpriteBounds(pixels, texture.width, 0, texture.width, 0, texture.height);
+        if (bounds.width < 2 || bounds.height < 2) return null;
+        if (standing.texture.name == "WinterBoys" && standing.texture.isReadable)
+        {
+            texture = CombineCrouchArtwork(role, standing, texture.width, pixels, bounds);
+            bounds = new Rect(0, 0, texture.width, texture.height);
+        }
+        var pose = Sprite.Create(texture, bounds, new Vector2(.5f,0),
+            bounds.height / (standing.bounds.size.y * .79f), 0, SpriteMeshType.FullRect);
+        pose.name = CrouchArtwork[role];
+        winterSprites.Add(pose);
+        return pose;
+    }
+
+    Texture2D CombineCrouchArtwork(int role, Sprite standing, int crouchRow, Color32[] crouchPixels, Rect crouch)
+    {
+        Rect front = standing.rect;
+        Vector2 collars = CrouchCollars[role];
+        int width = (int)front.width;
+        int height = Mathf.RoundToInt(front.height * .79f);
+        int headHeight = Mathf.RoundToInt(front.height * collars.x);
+        const int seam = 22;
+        int join = height - headHeight;
+        int bodyHeight = join + seam;
+        float sourceBodyHeight = crouch.height * (1 - collars.y) + seam;
+        int bodyWidth = Mathf.Min(width, Mathf.RoundToInt(crouch.width * front.height / crouch.height * .88f));
+        int left = (width - bodyWidth) / 2;
+        var frontPixels = standing.texture.GetPixels32();
+        int frontRow = standing.texture.width;
+        var composite = new Color32[width * height];
+
+        for (int y = 0; y < bodyHeight; y++)
+        {
+            int row = ((int)crouch.y + (int)(y * sourceBodyHeight / bodyHeight)) * crouchRow;
+            for (int x = 0; x < bodyWidth; x++)
+                composite[y * width + left + x] = crouchPixels[row + (int)crouch.x + (int)(x * crouch.width / bodyWidth)];
+        }
+        for (int y = join; y < height; y++)
+        {
+            int row = ((int)front.yMax - height + y) * frontRow + (int)front.x;
+            float blend = Mathf.SmoothStep(0, 1, (float)(y - join) / seam);
+            for (int x = 0; x < width; x++)
+                composite[y * width + x] = Color32.Lerp(composite[y * width + x], frontPixels[row + x], blend);
+        }
+
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        { name = CrouchArtwork[role] + " with original face", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        texture.SetPixels32(composite);
+        texture.Apply();
+        crouchFaceStarts.Add(texture, (float)bodyHeight / height);
+        return texture;
+    }
     readonly Dictionary<Transform, Vector3> spriteLastPositions = new Dictionary<Transform, Vector3>();
     readonly Dictionary<Transform, Vector3> spriteHeadings = new Dictionary<Transform, Vector3>();
     readonly HashSet<Transform> seatedSpriteActors = new HashSet<Transform>();
@@ -533,6 +596,7 @@ public partial class StoryCutsceneDirector
 
     void UpdateDirectionalSprites()
     {
+        if (gatePullActive) return;
         Camera viewer = cinematicCamera ? storyCamera : gameCamera;
         if (viewer == null) return;
         foreach (var pair in directionalSprites)
@@ -551,21 +615,11 @@ public partial class StoryCutsceneDirector
             // Rotation, camera movement, grounding and a teleport must never expose a back pose.
             bool back = !seated && Time.timeScale > 0 && ShouldShowWalkingBack(delta, towardCamera,
                 Time.deltaTime, pair.Value[1] != null && visual.sprite == pair.Value[1]);
-            visual.sprite = pair.Value[seated ? 2 : back ? 1 : 0] ?? pair.Value[0];
-            if (visual.sharedMaterial != null && visual.sharedMaterial.HasProperty("_BackGrade"))
-            {
-                bool usingBack = back && pair.Value[1] != null;
-                visual.sharedMaterial.SetFloat("_BackGrade", usingBack ? 1 : 0);
-                visual.sharedMaterial.SetFloat("_BackSaturation", backSpriteSaturation);
-                visual.sharedMaterial.SetFloat("_BackBrightness", backSpriteBrightness);
-                visual.sharedMaterial.SetColor("_BackTint", backSpriteTint);
-            }
-            // Only the original front sheet needs the olive-to-purple conversion.
-            // Back artwork already has its authored purple palette.
-            if (visual.sharedMaterial != null && visual.sharedMaterial.HasProperty("_Purple"))
-                visual.sharedMaterial.SetFloat("_Purple", visual.sprite == pair.Value[0] &&
-                    friends.TryGetValue("Lucas", out var dimash) && dimash == actor &&
-                    actors != null && actors.Length > 1 && actors[1].bodySprite == null ? 1 : 0);
+            bool halfCrouched = !seated && playerMovement != null && playerMovement.IsCrouching &&
+                !cinematicCamera && !IsDialogueLinePlaying &&
+                (visual == playerSpriteVisual || exploringFirstPerson);
+            Sprite pose = pair.Value[seated ? 2 : halfCrouched ? 3 : back ? 1 : 0] ?? pair.Value[0];
+            SetGradedSprite(visual, pose, UsesOliveFront(actor, pose, pair.Value[0]), pair.Value[0]);
             // Seated portraits look toward the viewer; mirror the profile on the other side of the aisle.
             visual.flipX = seated && existingBus != null && Vector3.Dot(towardCamera, existingBus.forward) < 0;
         }
@@ -600,21 +654,24 @@ public partial class StoryCutsceneDirector
     SpriteRenderer AddWinterVisual(GameObject target, int role, Sprite sprite)
     {
         var visual = target.AddComponent<SpriteRenderer>();
-        visual.sprite = sprite;
         var shader = Resources.Load<Shader>("Characters/WinterSprite");
         if (shader != null)
         {
             var material = new Material(shader);
-            material.SetFloat("_Purple", role == 1 && actors[role].bodySprite == null ? 1 : 0);
             visual.sharedMaterial = material;
             materials.Add(material);
         }
         // The new winter sprites use -Z; do not change existing sprites such as the driver.
         target.AddComponent<YBillboard>().frontFacesNegativeZ = true;
         // Use the original front portrait in bus seats, retaining walking back views.
-        directionalSprites[target.transform] = new[] { sprite, PoseSprite(role, false, sprite), (Sprite)null };
+        directionalSprites[target.transform] = new[] { sprite, PoseSprite(role, false, sprite), null, CreateCrouchSprite(role,sprite) };
+        RegisterBoyPoseGrades(role,directionalSprites[target.transform]);
+        SetGradedSprite(visual,sprite,role==1 && actors[role].bodySprite==null);
         return visual;
     }
+
+    bool UsesOliveFront(Transform actor, Sprite pose, Sprite front) => pose==front && actors[1].bodySprite==null &&
+        friends.TryGetValue("Lucas",out var dimash) && actor==dimash;
 
     void CreateFriends()
     {
@@ -727,9 +784,9 @@ public partial class StoryCutsceneDirector
     {
         seatedSpriteActors.Clear();
         foreach (var pair in directionalSprites)
-            if (pair.Key != null) pair.Key.GetComponent<SpriteRenderer>().sprite = pair.Value[0];
+            if (pair.Key != null) SetGradedSprite(pair.Key.GetComponent<SpriteRenderer>(),pair.Value[0],
+                UsesOliveFront(pair.Key,pair.Value[0],pair.Value[0]));
         companionFollowReady = companionsFollowing = false;
-        friendFollowVelocity.Clear();
         string[] names = { "Ethan", "Lucas", "Noah" };
         for (int i = 0; i < names.Length; i++)
         {
@@ -923,7 +980,7 @@ public partial class StoryCutsceneDirector
             if (hasSeatedPose)
             {
                 seatedSpriteActors.Add(friend);
-                friend.GetComponent<SpriteRenderer>().sprite = poses[2];
+                SetGradedSprite(friend.GetComponent<SpriteRenderer>(),poses[2],false);
             }
             // Correct non-foot sprite pivots, so the artwork sits above the seat surface.
             var renderer = friend.GetComponentInChildren<Renderer>();
@@ -934,7 +991,6 @@ public partial class StoryCutsceneDirector
     void KeepFriendsSeatedAfterCrash()
     {
         companionFollowReady = companionsFollowing = false;
-        friendFollowVelocity.Clear();
         for (int i = 1; i <= 2; i++)
         {
             string name = i == 1 ? "Lucas" : "Noah";
@@ -987,7 +1043,7 @@ public partial class StoryCutsceneDirector
 
     IEnumerator WaitForAisleMidpoint()
     {
-        SetObjective("Loop naar je vrienden achterin de bus.");
+        SetObjective("Walk to your friends at the back of the bus.");
         // Use the authored bus body, not the generated floor's guessed height/width.
         // The latter can reject a player visibly standing inside an imported bus.
         MeshRenderer busBody = null;
@@ -1029,7 +1085,7 @@ public partial class StoryCutsceneDirector
         advanceBlip = AudioClip.Create("Dialogue advance", samples, 1, 22050, false); advanceBlip.SetData(wave, 0);
         PrepareStoryAudio();
         if (dialogueBlipClip != null) { Destroy(advanceBlip); advanceBlip = dialogueBlipClip; }
-        PlayAmbience(schoolAmbience);
+        PlayAmbience(schoolAmbience, WinterSoundDesign.Location.School);
         SetPlayerControl(false);
         if (startScene > 0)
         {
@@ -1046,14 +1102,14 @@ public partial class StoryCutsceneDirector
               Vector3.up * waitingOffset.y + existingBus.forward * waitingOffset.z;
         if (waitingShelterAnchor == null) stop.y = WaitingGroundHeight(stop) + .02f;
         string checkpoint = resumeState != null ? resumeState.checkpoint : "school";
-        if (checkpoint == "lastStop" || checkpoint == "exploring")
+        if (checkpoint == "lastStop" || checkpoint == "exploring" || checkpoint == "chapterTwoEnd" || checkpoint == "theHouse")
         {
             existingBus.position = parkedBusPosition;
             arrivedAtLastStop = true;
             existingDriver.gameObject.SetActive(false);
             BuildLastStop(); ApplyAtmosphere(true);
             BeginCrashMusic();
-            PlayAmbience(horrorAmbience);
+            PlayAmbience(horrorAmbience, WinterSoundDesign.Location.Forest);
             glassesCollected = resumeState.glassesCollected;
             driverSeatFound = resumeState.driverSeatFound;
             ActivateSceneGlasses();
@@ -1066,16 +1122,20 @@ public partial class StoryCutsceneDirector
                 {
                     string itemTag = configuredPickup != null && !string.IsNullOrEmpty(configuredPickup.itemTag)
                         ? configuredPickup.itemTag : "BrokenGlasses";
-                    if (configuredPickup == null || configuredPickup.questItem) inventory.AddQuestItem(itemTag);
-                    else inventory.AddItem(itemTag);
+                    Sprite icon = configuredPickup != null ? configuredPickup.ArtworkSprite : null;
+                    if (configuredPickup == null || configuredPickup.questItem) inventory.AddQuestItem(itemTag, icon);
+                    else inventory.AddItem(itemTag, icon);
                 }
             }
+            RestoreCabinFlashlight();
             Vector3 savedFeet = resumeState.hasPlayerPosition
                 ? resumeState.playerPosition - Vector3.up * PlayerFeetOffset
                 : checkpoint == "exploring" ? RouteGround(doorOutside) : aisleFeet;
             // Migrate old city checkpoints; new saves already use the remote location.
             if (resumeState.hasPlayerPosition && Vector3.Distance(savedFeet, crashLocation) > 300)
                 savedFeet += crashLocationDelta;
+            if (checkpoint != "lastStop" && ForestHeight(savedFeet,out float groundY))
+                savedFeet.y = Mathf.Max(savedFeet.y, groundY + .04f);
             TeleportPlayer(savedFeet, resumeState.playerRotation * Vector3.forward);
             if (checkpoint == "lastStop") KeepFriendsSeatedAfterCrash();
             else
@@ -1087,8 +1147,15 @@ public partial class StoryCutsceneDirector
             if (checkpoint == "lastStop") yield return ContinueLastStop(true);
             else
             {
+                if(checkpoint=="chapterTwoEnd" || checkpoint=="theHouse")
+                {
+                    fade.alpha=1;
+                    yield return EnterHouseChapter(checkpoint=="chapterTwoEnd" || sceneTestStart==10);
+                    yield break;
+                }
                 OpeningCheckpoint = "exploring";
-                yield return ExploreLaterScenes(Mathf.Clamp(resumeState.storyScene, 5, shots.Length - 1), true);
+                if (sceneTestStart == 6) yield return ShowChapterIntro(2);
+                yield return ExploreLaterScenes(Mathf.Clamp(resumeState.storyScene, 5, 10), true);
             }
             yield break;
         }
@@ -1108,7 +1175,7 @@ public partial class StoryCutsceneDirector
                 yield return WaitForAisleMidpoint();
                 yield return RunSeatedSequence(false);
             }
-            else yield return RunSeatedSequence(true);
+            else yield return RunSeatedSequence(true, sceneTestStart == 4);
             yield break;
         }
         existingBus.position = parkedBusPosition + travelDirection * lastBusApproachDistance;
@@ -1119,7 +1186,8 @@ public partial class StoryCutsceneDirector
             PlaceFriends(0, schoolExit.position);
             foreach (var boy in friends.Values) if (boy != null) boy.gameObject.SetActive(false);
             SetCamera(schoolExit.position + schoolExit.TransformDirection(schoolEstablishingCameraOffset),
-                schoolExit.position + Vector3.up * schoolEstablishingLookHeight, true);
+                schoolEstablishingFocus != null ? schoolEstablishingFocus.position :
+                    schoolExit.position + Vector3.up * schoolEstablishingLookHeight, true);
             if (showOpeningChapter) yield return ShowChapterIntro(1);
             yield return FadeTo(0, openingFadeInSeconds);
             yield return WaitUnpaused(openingSchoolHoldSeconds);
@@ -1172,7 +1240,7 @@ public partial class StoryCutsceneDirector
         // The last bus is only revealed after the boys have mentioned it, under the fade.
         ShowLastBus();
         PlaceFriends(1, stop);
-        PlayAmbience(streetAmbience);
+        PlayAmbience(streetAmbience, WinterSoundDesign.Location.Street);
         Vector3 waitingPlayerFeet = WaitingBoyFeet(0);
         TeleportPlayer(waitingPlayerFeet, doorOutside - waitingPlayerFeet);
         FollowArrivingBus(true);
@@ -1206,13 +1274,13 @@ public partial class StoryCutsceneDirector
         existingPlayer.gameObject.layer = boardingLayer;
         SetPlayerControl(true);
         OpeningCheckpoint = "boarding";
-        PlayAmbience(busInteriorAmbience);
+        PlayAmbience(busInteriorAmbience, WinterSoundDesign.Location.Bus);
         yield return WaitForAisleMidpoint();
         boardingFirstPerson = false;
         yield return RunSeatedSequence(false);
     }
 
-    IEnumerator RunSeatedSequence(bool alreadySeated)
+    IEnumerator RunSeatedSequence(bool alreadySeated, bool startWithCrash = false)
     {
         if (!alreadySeated && playerController != null && playerController.enabled)
         {
@@ -1231,7 +1299,7 @@ public partial class StoryCutsceneDirector
         seatedLookTarget = null;
         holdSeatedView = false;
         OpeningCheckpoint = "seated";
-        PlayAmbience(busInteriorAmbience);
+        PlayAmbience(busInteriorAmbience, WinterSoundDesign.Location.Bus);
         TeleportPlayer(BackSeatFeet(0), -existingBus.right);
         // Seated characters are staged, not simulated against the seat collider.
         playerController.enabled = false;
@@ -1247,11 +1315,14 @@ public partial class StoryCutsceneDirector
         if (seatedShotHoldSeconds > 0) yield return WaitUnpaused(seatedShotHoldSeconds);
         if (!continueAfterSeating)
         {
-            SetObjective("Hoofdstuk voltooid. Open het menu met Escape.");
+            SetObjective("Chapter complete. Press Escape to open the menu.");
             yield break;
         }
-        PlayEngine(true);
-        yield return SpeakScene(2);
+        if (!startWithCrash)
+        {
+            PlayEngine(true);
+            yield return SpeakScene(2);
+        }
         // Let the final sleep line finish, then hide the entire transition before impact.
         SetObjective("");
         // Finish looking forward before closing the eyes, even when the last
@@ -1278,7 +1349,7 @@ public partial class StoryCutsceneDirector
         yield return WaitUnpaused(sleepToCrashBlackHoldSeconds);
         BeginCrashMusic();
         StopEngine(); PlayEffect(crashSound, 4);
-        PlayAmbience(horrorAmbience);
+        PlayAmbience(horrorAmbience, WinterSoundDesign.Location.Forest);
         // Relocate the complete playable interior during blackness, preserving
         // seat/player/pickup offsets while leaving the city behind.
         arrivedAtLastStop = true;
@@ -1313,7 +1384,7 @@ public partial class StoryCutsceneDirector
             // Require a fresh press: a held sprint key must not skip this beat.
             holdSeatedView = true;
             playerController.enabled = false;
-            SetObjective("Druk op Shift om op te staan.");
+            SetObjective("Press Shift to stand up.");
             yield return null;
             while (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
                 yield return null;
@@ -1323,7 +1394,7 @@ public partial class StoryCutsceneDirector
             SetObjective("");
             while (!TryStandInBusAisle())
             {
-                SetObjective("Geen vrije staplek: plaats Post Crash Stand Point in het gangpad.");
+                SetObjective("The aisle is blocked. Find a clear place to stand.");
                 yield return null;
             }
         }
@@ -1335,7 +1406,7 @@ public partial class StoryCutsceneDirector
         SetPlayerControl(true);
         if (!driverSeatFound)
         {
-            SetObjective("Kijk voorin de bus naar de chauffeursstoel.");
+            SetObjective("Walk to the front and inspect the driver's seat.");
             yield return WaitForDriverSeat();
             SetPlayerControl(false);
             SetObjective("");
@@ -1345,7 +1416,8 @@ public partial class StoryCutsceneDirector
             {
                 if (!friends.TryGetValue(BoyRoles[i], out var friend) || friend == null) continue;
                 seatedSpriteActors.Remove(friend);
-                if (directionalSprites.TryGetValue(friend, out var poses)) friend.GetComponent<SpriteRenderer>().sprite = poses[0];
+                if (directionalSprites.TryGetValue(friend,out var poses))
+                    SetGradedSprite(friend.GetComponent<SpriteRenderer>(),poses[0],UsesOliveFront(friend,poses[0],poses[0]));
                 Vector3 feet = existingPlayer.position + existingBus.right * (i == 1 ? 1.0f : 1.7f)
                     + existingBus.forward * (i == 1 ? -.2f : .2f);
                 feet.y = playerController.bounds.min.y;
@@ -1372,7 +1444,7 @@ public partial class StoryCutsceneDirector
             if (glassesPickup == null)
             {
                 Debug.LogError("BrokenGlasses is missing or has no PickUp component. The player cannot leave the bus until this scene pickup is assigned.", this);
-                SetObjective("BrokenGlasses ontbreekt: koppel het volledige scène-object in de Inspector.");
+                SetObjective("The driver's glasses are missing. Check the scene setup.");
                 while (glassesPickup == null)
                 {
                     ResolveSceneGlasses();
@@ -1382,64 +1454,55 @@ public partial class StoryCutsceneDirector
                 }
             }
             glassesPickup.enabled = true;
-            SetObjective("Pak de bril van de chauffeur op met E.");
+            SetObjective("Pick up the driver's glasses. Press E.");
             while (!glassesCollected) yield return null;
         }
-        SetObjective("Stap uit de bus.");
-        Vector3 exit = doorOutside;
-        while (Vector3.Distance(existingPlayer.position, exit + Vector3.up * PlayerFeetOffset) > 1.7f)
+        SetObjective("Leave the bus.");
+        var exitDirection = Vector3.ProjectOnPlane(doorOutside - doorThreshold, Vector3.up).normalized;
+        Vector3 exitEdge = existingBus.TransformPoint(new Vector3(busDoorLocalX, busAisleLocal.y, busInteriorFloorWidth * .5f));
+        while (Vector3.Dot(existingPlayer.position - exitEdge, exitDirection) < .25f)
         {
             // Friends remain seated until the exterior transition places the group outside.
             yield return null;
         }
-        yield return FadeTo(1);
-        TeleportPlayer(exit, existingBus.forward);
-        PlaceFriends(5, existingPlayer.position + existingBus.forward * 2);
-        yield return FadeTo(0);
         SetPlayerControl(false);
-        SetObjective("");
+        yield return FadeTo(1);
+        TeleportPlayer(RouteGround(existingPlayer.position), existingPlayer.forward);
+        PlaceFriends(5, existingPlayer.position + existingBus.forward * 2);
         OpeningCheckpoint = "exploring";
+        yield return ShowChapterIntro(2);
+        yield return FadeTo(0);
         yield return ExploreLaterScenes(5, false);
     }
 
     IEnumerator ExploreLaterScenes(int firstScene, bool resumeAtScene)
     {
-        if (firstScene <= 7)
+        if (resumeAtScene && firstScene>=7)
         {
-            // Stop at the playable cabin until its ranger/dog interactions exist.
-            // Do not auto-play the remaining chapters against placeholder scenery.
-            for(int scene=Mathf.Max(5,firstScene);scene<=7 && scene<shots.Length;scene++)
+            if(firstScene==7)
             {
-                if(scene==6 && !(resumeAtScene && scene==firstScene))
-                { SetPlayerControl(false); yield return ShowChapterIntro(2); }
-                SetPlayerControl(false); seatedDialogueCamera=true; holdSeatedView=true;
-                yield return SpeakScene(scene);
-                seatedDialogueCamera=false;
+                Vector3 approach=rangerEntryApproach!=null ? rangerEntryApproach.position : routeHouse;
+                TeleportPlayer(RouteGround(approach-RangerApproach*2.15f),RangerApproach);
+                PlaceFriends(7,existingPlayer.position-RangerApproach*1.25f);
             }
-            SetPlayerControl(true); SetObjective("Verken het huis van de boswachter.");
-            while(IsPlaying) { FollowFriendsNearPlayer(); yield return null; }
-            yield break;
+            else if(firstScene==10) PlaceAtEstateTrail();
+            else
+            {
+                yield return OpenRangerDoor();
+                Vector3 interior=rangerInteriorArrival!=null ? rangerInteriorArrival.position : routeHouse+RangerApproach*2;
+                TeleportPlayer(interior,RangerApproach);
+                PlaceFriends(firstScene,interior-RangerApproach*.8f);
+            }
         }
-        for (int i = firstScene; i < shots.Length; i++)
+        for(int scene=firstScene;scene<=10 && scene<shots.Length;scene++)
         {
-            if (i > 5 && !(resumeAtScene && i == firstScene))
-            {
-                Vector3 destination = DestinationForScene(i);
-                SetPlayerControl(true);
-                SetObjective(i < 9 ? "Volg het pad door het bos." : "Zoek verder naar aanwijzingen.");
-                while (Vector3.Distance(existingPlayer.position, destination) > 3)
-                {
-                    FollowFriendsNearPlayer();
-                    yield return null;
-                }
-                SetPlayerControl(false);
-                SetObjective("");
-                PlaceFriends(i, destination);
-            }
-            FocusSpeaker("Ethan");
-            yield return SpeakScene(i);
+            SetPlayerControl(false);
+            seatedDialogueCamera=true;
+            holdSeatedView=true;
+            yield return SpeakScene(scene);
+            seatedDialogueCamera=false;
+            seatedLookTarget=null;
         }
-        Restore();
     }
 
     void OnGlassesCollected(PickUp pickup)
@@ -1450,26 +1513,21 @@ public partial class StoryCutsceneDirector
 
     void FollowFriendsNearPlayer()
     {
-        if (IsDialogueLinePlaying || playerMovement == null || !playerMovement.enabled) return;
-        // Use the authored standing scale for both meshes and future billboard sprites.
-        foreach (string role in new[] { "Lucas", "Noah" })
-        {
-            if (!friends.TryGetValue(role, out var actor) || actor == null ||
-                !standingScales.TryGetValue(role, out var standing)) continue;
-            var visual = actor.GetComponentInChildren<Renderer>();
-            float feet = visual != null ? visual.bounds.min.y : actor.position.y;
-            Vector3 targetScale = standing;
-            targetScale.y *= playerMovement.IsCrouching ? playerMovement.crouchFraction : 1f;
-            actor.localScale = Vector3.Lerp(actor.localScale, targetScale, 1f - Mathf.Exp(-12f * Time.deltaTime));
-            if (visual != null) actor.position += Vector3.up * (feet - visual.bounds.min.y);
-        }
+        if (IsDialogueLinePlaying || playerMovement == null || !playerMovement.enabled || Time.deltaTime<=0) return;
         Vector3 playerFeet = existingPlayer.position - Vector3.up * PlayerFeetOffset;
-        if ((playerFeet-navigationPlayerLast).sqrMagnitude < .0001f) playerIdleSeconds += Time.deltaTime;
+        MoveFollowingCompanions(playerFeet,playerMovement.CurrentMoveSpeed);
+    }
+
+    void MoveFollowingCompanions(Vector3 playerFeet,float moveSpeed)
+    {
+        Vector3 frameTravel=Vector3.ProjectOnPlane(playerFeet-navigationPlayerLast,Vector3.up);
+        if (frameTravel.sqrMagnitude < Mathf.Pow(.17f*Time.deltaTime,2)) playerIdleSeconds += Time.deltaTime;
         else playerIdleSeconds = 0;
         navigationPlayerLast = playerFeet;
         if (!companionFollowReady)
         {
             lastPlayerFollowFeet = playerFeet;
+            lastFollowDirection = existingPlayer.forward;
             companionFollowReady = true;
             return;
         }
@@ -1478,9 +1536,9 @@ public partial class StoryCutsceneDirector
         if (!companionsFollowing && travel.magnitude < friendFollowStartDistance && playerIdleSeconds < 3)
             return;
         companionsFollowing = true;
-        if (travel.sqrMagnitude > .0025f)
+        if (travel.sqrMagnitude > .00012f)
         {
-            lastFollowDirection = travel.normalized;
+            lastFollowDirection = Vector3.RotateTowards(lastFollowDirection,travel.normalized,Time.deltaTime*10,0);
             lastPlayerFollowFeet = playerFeet;
         }
         int index = 0;
@@ -1488,8 +1546,8 @@ public partial class StoryCutsceneDirector
         {
             if (!friends.TryGetValue(name, out var friend) || friend == null) continue;
             Vector3 side = Vector3.Cross(Vector3.up, lastFollowDirection).normalized;
-            Vector3 target = playerFeet - lastFollowDirection * (friendTrailingDistance + index * .5f)
-                + side * (index == 0 ? -.7f : .7f);
+            Vector3 target = playerFeet - lastFollowDirection * (friendTrailingDistance + index * .22f)
+                + side * (index == 0 ? -.43f : .43f);
             Vector3 playerBusLocal = existingBus.InverseTransformPoint(playerFeet);
             bool insideBus = OpeningCheckpoint == "lastStop" &&
                 playerBusLocal.x > -.05f - busInteriorFloorLength * .5f &&
@@ -1510,18 +1568,25 @@ public partial class StoryCutsceneDirector
             var renderer = friend.GetComponentInChildren<Renderer>();
             target.y = floorY + actorGroundClearance +
                 (renderer != null ? friend.position.y - renderer.bounds.min.y : 0);
-            if (!insideBus) target = CompanionWaypoint(friend, target, playerIdleSeconds > 3);
-            if ((friend.position - target).sqrMagnitude > friendFollowStopDistance * friendFollowStopDistance)
+            bool wandering=playerIdleSeconds>4.5f;
+            if (!insideBus) target = CompanionWaypoint(friend, target, wandering);
+            target.y=friend.position.y;
+            float stopDistance=playerIdleSeconds>.25f ? friendFollowStopDistance : .035f;
+            if ((friend.position - target).sqrMagnitude > stopDistance * stopDistance)
             {
-                friendFollowVelocity.TryGetValue(name, out Vector3 velocity);
-                Vector3 next = Vector3.SmoothDamp(friend.position, target, ref velocity,
-                    .3f, playerIdleSeconds > 3 ? 1f : playerMovement.CurrentMoveSpeed, Time.deltaTime);
-                Vector3 fromPlayer = next - playerFeet;
-                fromPlayer.y = 0;
-                if (fromPlayer.magnitude < 1.15f) next = friend.position;
-                // Grounding owns vertical movement; a distant target must not
-                // pull companions through slopes or lift them over obstacles.
-                next.y = friend.position.y;
+                float gap=HorizontalDistance(friend.position,playerFeet);
+                float speed=wandering && gap<2.35f ? .57f : moveSpeed;
+                if (!wandering && gap>2.16f) speed+=Mathf.Min(.58f,(gap-2.16f)*.8f);
+                Vector3 next=Vector3.MoveTowards(friend.position,target,speed*Time.deltaTime);
+                float nextGap=HorizontalDistance(next,playerFeet);
+                if (nextGap<1.03f && nextGap<gap) next=friend.position;
+                if(friends.TryGetValue(name=="Lucas" ? "Noah" : "Lucas",out var other) && other!=null)
+                {
+                    float spacing=Mathf.Max(.48f,lastPlayerVisualSize.x*.96f);
+                    float nextSpacing=HorizontalDistance(next,other.position);
+                    if(nextSpacing<spacing && nextSpacing<HorizontalDistance(friend.position,other.position))
+                        next=friend.position;
+                }
                 Vector3 step = next - friend.position;
                 float feetY = renderer != null ? renderer.bounds.min.y : friend.position.y;
                 Vector3 obstacleProbe = new Vector3(friend.position.x, feetY + .5f, friend.position.z);
@@ -1531,15 +1596,14 @@ public partial class StoryCutsceneDirector
                     if (hit.transform.IsChildOf(friend) || hit.transform.IsChildOf(existingPlayer)) continue;
                     if (hit.normal.y > .7f) continue;
                     next = friend.position;
-                    velocity = Vector3.zero;
                     break;
                 }
+                Vector3 movement=next-friend.position;
+                if(movement.sqrMagnitude>.000001f)
+                    friend.rotation=Quaternion.RotateTowards(friend.rotation,Quaternion.LookRotation(movement),
+                        Time.deltaTime*(wandering ? 88 : 360));
                 friend.position = next;
-                friendFollowVelocity[name] = velocity;
             }
-            else friendFollowVelocity[name] = Vector3.zero;
-            Vector3 direction = target - friend.position; direction.y = 0;
-            if (direction.sqrMagnitude > .01f) friend.rotation = Quaternion.LookRotation(direction);
             index++;
         }
     }
@@ -1576,9 +1640,12 @@ public partial class StoryCutsceneDirector
         companionRoutes.Clear(); playerIdleSeconds = 0;
         bobPreviousPosition.Clear(); bobPhase.Clear(); bobOffset.Clear();
         directionalSprites.Clear(); spriteLastPositions.Clear(); spriteHeadings.Clear(); seatedSpriteActors.Clear();
+        poseGrades.Clear();
         if (originalPlayerVisual != null) originalPlayerVisual.enabled = originalPlayerVisualEnabled;
         foreach (var sprite in winterSprites) if (sprite != null) Destroy(sprite);
         winterSprites.Clear();
+        foreach (var texture in crouchFaceStarts.Keys) Destroy(texture);
+        crouchFaceStarts.Clear();
         if (glassesPickup != null) glassesPickup.Collected -= OnGlassesCollected;
         foreach (var visual in spawnedVisuals) if (visual != null) Destroy(visual);
         spawnedVisuals.Clear(); friends.Clear();

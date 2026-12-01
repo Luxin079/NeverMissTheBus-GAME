@@ -58,121 +58,61 @@ Noah|What?
 Lucas|There's blood.
 ACTION|The broken glasses are still on the driver's seat.
 Ethan|We need to get out of here.
-#SCENE The Last Stop|1|2
-ACTION|The boys step outside the bus, at the edge of a small village. Most houses are dark.
+#SCENE The Last Stop|2|2
+ACTION|The boys step off the bus onto a dirt track. Patches of snow lie in the grass beneath the trees.
 Noah|This isn't our stop.
 Lucas|Where are we?
 Ethan|I don't know.
 Lucas|Where is everyone?
 Noah|Maybe we should ask someone for help.
-ACTION|They walk through the village, looking for someone.
-Ethan|There's nobody here.
-Lucas|Maybe we can find a phone.
-ACTION|They reach the edge of the village. In front of them is a large forest.
-Noah|There's a forest...
-Ethan|We can't go home through that.
-Lucas|Wait.
-ACTION|Lucas notices an old wooden sign near the edge of the forest.
-Lucas|What's that?
-ACTION|They walk closer to the sign.
-Noah|Forest Ranger Station...
-Ethan|There's a ranger living in the forest?
-Lucas|Looks like it.
-Noah|Maybe he has a phone.
-Ethan|Then we should go ask him for help.
+ACTION|They follow the dirt track, looking for someone.
+ACTION|They reach the edge of the clearing. In front of them is a large forest.
+Lucas|The track keeps going into the woods.
+Noah|Maybe it leads somewhere with a phone.
+Ethan|Let's find out.
 #SCENE Into the Forest|2|3
-ACTION|The boys stand at the entrance of the forest.
-Lucas|Are you sure this is the right way?
-Noah|The sign said the ranger station is somewhere in there.
-Ethan|Let's just follow the path.
 ACTION|They walk into the forest.
-Lucas|I hope this guy is home.
-Noah|Me too.
-Ethan|Just keep walking.
-ACTION|They follow the path deeper into the forest.
-Lucas|How far is this place?
-Noah|I don't know.
-ACTION|After walking for a while, they see a small wooden house through the trees.
 Ethan|Guys...
-Lucas|Is that it?
-Noah|I think that's the ranger's house.
-ACTION|They slowly walk toward it.
-Lucas|Let's hope someone is there.
-Ethan|Yeah.
+Lucas|There's a cabin up ahead.
+Noah|Let's see if anyone's inside.
 #SCENE The Ranger's House|2|4
 ACTION|They approach the small wooden house.
-Noah|Guys!
-Lucas|Is that it?
-Ethan|I think so.
-Lucas|Hello?
-ACTION|No answer.
-Noah|Maybe he's sleeping.
+Noah|Ranger Station. That's what it says above the door.
+Lucas|Think they have a phone?
+Ethan|Let's knock.
+ACTION|Mass knocks at the front door.
+Noah|No answer.
 ACTION|Ethan slowly opens the door.
-Ethan|Hello?
-ACTION|The door creaks open.
-Lucas|Why is the door open?
-Noah|I don't know.
 ACTION|They enter the house.
 #SCENE The Ranger|2|4
-ACTION|The house is dark and quiet.
-Lucas|Hello?
-SFX|A dog barks from the next room.
-Noah|There's a dog!
-Ethan|Why is he barking like that?
-ACTION|The forest ranger is lying on the floor. He is dead.
-Lucas|...
-Noah|Is he... dead?
-Ethan|I think so.
-Lucas|We need to leave.
-ACTION|The dog keeps barking.
-Noah|Wait.
-Ethan|What?
-Noah|Maybe the dog knows where the bus driver went.
-Lucas|How?
-Noah|He might know his smell.
-ACTION|Noah takes out the bus driver's broken glasses.
-Noah|Here.
-Ethan|Careful.
-ACTION|The dog sniffs the glasses, stops barking and looks toward the door.
-Lucas|Look.
-ACTION|The dog walks toward the door.
-Noah|I think he knows.
-Ethan|He's following the smell.
-Lucas|Then let's follow him.
+ACTION|The dog barks beside the ranger.
+Lucas|Is that the ranger?
+Noah|He's dead.
+Ethan|What happened to the forest ranger?
+Lucas|Why is all of this happening?
+Ethan|Do you think the bus driver had something to do with this?
+Noah|I don't know. But we need to find him.
+Noah|Mass, let him smell the driver's glasses. He might pick up his scent.
+ACTION|Mass shows the broken glasses to the dog.
+Noah|Maybe he knows where the bus driver is.
+Lucas|He's looking at the back door.
+Ethan|Yeah. Let's follow him.
+ACTION|Mass notices the flashlight on the table.
 #SCENE Following the Dog|2|3
-ACTION|The boys follow the dog through the forest.
-Lucas|Where is he going?
-Noah|I don't know.
-Ethan|Just keep up.
-ACTION|They leave the forest and return toward the village.
-Lucas|We're going back.
-Noah|Why would the driver come back here?
-Ethan|Maybe he lives here.
-Lucas|But why would he leave his bus?
-Noah|I don't know...
-ACTION|The dog suddenly stops, staring down a dark path.
-Ethan|What's wrong?
-Lucas|There's something over there.
+ACTION|The boys follow the dog to the back door.
+ACTION|They open the back door and cross the garden.
+ACTION|They pass through the garden gate and follow a narrow trail.
 #SCENE The Strange House|2|5
-ACTION|The dog leads them down a path to a strange, old house.
-Noah|What is that place?
-Lucas|I don't know.
-Ethan|The dog found it.
-ACTION|The dog walks toward the front door.
-Lucas|Do you think the driver is inside?
-Noah|Maybe.
-Ethan|We have to find out.
-Lucas|I don't like this.
-Noah|Me neither.
-ACTION|Ethan opens the door.
-SFX|CREAK
-Ethan|Hello?
-ACTION|No answer.
-Lucas|Maybe we should go.
-Noah|Wait...
-ACTION|The dog walks inside.
-Ethan|We can't leave him.
-ACTION|The three boys follow the dog inside.
+ACTION|The dog leads them to a tall iron gate.
+Lucas|Where are we?
+Noah|Do you really think the bus driver is in there?
+Ethan|I don't know.
+ACTION|The dog barks at the gate.
+Noah|This house doesn't look safe. Is it worth going in? What if whoever hurt the driver is still in there?
+Ethan|We have to find out if he's still alive. He's the only one who can get us home from here.
+Lucas|The dog's telling us to go this way. Come on. Let's pull the gate open.
+ACTION|All three boys pull the iron gate open.
+ACTION|They walk toward the old house with the dog.
 #SCENE Trapped|3|5
 Lucas|Hello?
 ACTION|Silence.
